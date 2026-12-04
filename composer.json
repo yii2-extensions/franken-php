@@ -28,7 +28,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "yii2-extensions/psr-bridge": "^0.4",
+        "yii2-extensions/psr-bridge": "^0.5",
         "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
     },
     "require-dev": {
@@ -37,10 +37,10 @@
         "maglnet/composer-require-checker": "^4.20",
         "php-forge/coding-standard": "^0.3.3",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan-strict-rules": "^2.0.3",
+        "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^12.5",
         "xepozz/internal-mocker": "^1.4",
-        "yii2-extensions/phpstan": "^0.5"
+        "yii2-extensions/phpstan": "^0.6"
     },
     "autoload": {
         "psr-4": {
@@ -62,7 +62,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.5.x-dev"
+            "dev-main": "0.6.x-dev"
         },
         "skills": {
             "source": "skills"
@@ -71,56 +71,30 @@
     "scripts": {
         "actionlint": "actionlint",
         "check-dependencies": "composer-require-checker check",
-        "codespell": "codespell --config .github/linters/.codespellrc",
         "ecs": "ecs check --fix",
         "ecs-check": "ecs check --ansi",
-        "editorconfig-checker": "editorconfig-checker -config .github/linters/.editorconfig-checker.json",
-        "gitleaks": "gitleaks git --config .github/linters/.gitleaks.toml --redact",
-        "markdownlint": "markdownlint-cli2 --config .github/linters/.markdown-lint.yml '**/*.md'",
         "mutation": [
             "Composer\\Config::disableProcessTimeout",
             "@php -d memory_limit=-1 vendor/bin/infection"
         ],
         "mutation-static": "@mutation --static-analysis-tool=phpstan",
-        "prettier": "prettier --check --config .prettierrc.json --ignore-path .prettierignore '**/*.md' '**/*.{yml,yaml}'",
-        "quality": [
-            "@actionlint",
-            "@codespell",
-            "@editorconfig-checker",
-            "@markdownlint",
-            "@prettier",
-            "@yamllint"
-        ],
         "rector": "rector process",
         "rector-check": "rector process --dry-run",
-        "security": [
-            "@zizmor",
-            "@gitleaks"
-        ],
         "static": "phpstan --memory-limit=-1",
         "tests": "phpunit",
-        "yamllint": "yamllint -c .github/linters/.yamllint.yml .github",
         "zizmor": "zizmor --persona=pedantic .github"
     },
     "scripts-descriptions": {
         "actionlint": "Lints GitHub Actions workflows with actionlint.",
         "check-dependencies": "Verifies that used symbols are declared as Composer dependencies.",
-        "codespell": "Checks spelling with codespell.",
         "ecs": "Applies coding standard fixes with ECS.",
         "ecs-check": "Checks coding standards with ECS without modifying files.",
-        "editorconfig-checker": "Checks files against the EditorConfig rules.",
-        "gitleaks": "Scans Git history for secrets with Gitleaks.",
-        "markdownlint": "Lints Markdown files with markdownlint-cli2.",
         "mutation": "Runs mutation testing with Infection.",
         "mutation-static": "Runs mutation testing with Infection and PHPStan static analysis.",
-        "prettier": "Checks Markdown and YAML formatting with Prettier.",
-        "quality": "Runs all repository quality checks.",
         "rector": "Applies automated refactoring with Rector.",
         "rector-check": "Previews Rector refactoring without modifying files.",
-        "security": "Runs the workflow security and secret scanning checks.",
         "static": "Runs static analysis with PHPStan.",
         "tests": "Runs PHPUnit.",
-        "yamllint": "Lints YAML files with yamllint.",
         "zizmor": "Audits GitHub Actions workflows with zizmor."
     },
     "repositories": [
