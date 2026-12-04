@@ -73,26 +73,15 @@ Thresholds, thread count and memory options live in `infection.json5`. CI enforc
 
 ## Repository quality checks
 
-Make the CLI tools used by the shared quality workflow available on `PATH`: actionlint with its ShellCheck helper,
-codespell, EditorConfig Checker, markdownlint-cli2, Prettier and yamllint. Run all checks:
+CI runs actionlint, codespell, EditorConfig Checker, markdownlint-cli2, Prettier and yamllint through the shared
+[yii2-framework/actions](https://github.com/yii2-framework/actions) quality workflow. The repository's formatting rules
+stay in `.editorconfig`. The workflow uses `.github/linters/.markdown-lint.yml` for this package's Markdown rules.
 
-```bash
-composer quality
-```
-
-Each tool also has its own script:
+Make actionlint and ShellCheck available on `PATH` to lint workflows locally.
 
 ```bash
 composer actionlint
-composer codespell
-composer editorconfig-checker
-composer markdownlint
-composer prettier
-composer yamllint
 ```
-
-The linter configuration lives in `.github/linters`, and the Prettier configuration in `.prettierrc.json` and
-`.prettierignore`. CI uses the same files.
 
 ## Static analysis (PHPStan)
 
@@ -112,27 +101,16 @@ composer tests
 
 ## Workflow security checks
 
-Make zizmor and Gitleaks available on `PATH`. Audit the current workflow files with the same pedantic persona used by
-the shared security workflow:
+CI runs zizmor and Gitleaks through the shared security workflow. Gitleaks uses its default rules. The Gitleaks scan
+requires `GITLEAKS_LICENSE` in the workflow.
+
+Make zizmor available on `PATH` to audit the workflows locally with the same pedantic persona.
 
 ```bash
 composer zizmor
 ```
 
-Scan Git history for secrets with the repository's Gitleaks configuration:
-
-```bash
-composer gitleaks
-```
-
-Run both checks. Findings make the command fail; inspect them rather than disabling the checks.
-
-```bash
-composer security
-```
-
-Zizmor needs GitHub API access for its online audits. If the tool runs offline, report that limit separately. To request
-an offline audit explicitly:
+Zizmor needs GitHub API access for its online audits. Use the offline flag to run without API access.
 
 ```bash
 composer zizmor -- --offline
@@ -160,10 +138,10 @@ composer static -- --memory-limit=512M
 ## CI matrix and Yii resolution
 
 The `build` workflow runs PHPUnit on PHP 8.3, 8.4, 8.5 and 8.6 on Ubuntu and Windows with the `intl`, `mbstring` and
-`sodium` extensions, once per supported Yii line: the `phpunit` job resolves Yii `22.0.x-dev` and the
-`phpunit-compatibility` job resolves Yii `2.0.55` (the minimum supported release). Both jobs change the requirement with
-`composer require yiisoft/yii2:<version>` before running the suite. CI passes `--ignore-platform-reqs` to Composer only
-on PHP 8.6. The `mutation test` workflow still runs Infection with PHPStan on PHP 8.3.
+`sodium` extensions. The `phpunit` job uses a matrix to test Yii `2.0.55` (the minimum supported release) and
+`22.0.x-dev`. Each matrix entry sets the Yii requirement with `composer require yiisoft/yii2:<version>` before running
+the suite. CI passes `--ignore-platform-reqs` to Composer only on PHP 8.6. The `mutation test` workflow still runs
+Infection with PHPStan on PHP 8.3.
 
 To repeat either resolution locally, use separate disposable checkouts so their dependencies and lock files cannot
 affect each other:
@@ -188,12 +166,7 @@ Record the runtime version and distinguish this evidence from mocked unit result
 
 ## Documentation checks
 
-Run the format tools over the guides and skill files after editing them:
-
-```bash
-composer markdownlint
-composer prettier
-composer editorconfig-checker
-```
+Check edited guides and skill files with the shared Prettier and EditorConfig Checker settings and the package's
+Markdownlint rules described under [Repository quality checks](#repository-quality-checks).
 
 [Back to documentation](../README.md#documentation)
