@@ -1,5 +1,9 @@
 # Upgrade Guide
 
+## 0.5.0
+
+- Update `yii2-extensions/psr-bridge` to `^0.5.1` together with this package.
+
 ## 0.4.0
 
 - Upgrade PHP to 8.3 or later and Yii to `~2.0.55 || ^22.0@dev`.
