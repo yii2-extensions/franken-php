@@ -3,6 +3,9 @@
 ## 0.5.0
 
 - Update `yii2-extensions/psr-bridge` to `^0.5.1` together with this package.
+- If your bridge application configuration sets `resetUploadedFiles`, remove it. Keeping this option causes every
+  request to return HTTP 500. See the
+  [PSR Bridge upgrade guide](https://github.com/yii2-extensions/psr-bridge/blob/0.5.1/UPGRADE.md#050).
 
 ## 0.4.0
 
@@ -13,7 +16,8 @@
   emission. Keep response streams open until emission finishes.
 - HEAD requests no longer return a body; update tests that expected HEAD body bytes.
 
-See the [migration guide](docs/migration.md) for session isolation, uploads and the worker lifecycle.
+See the [migration guide](https://github.com/yii2-extensions/franken-php/blob/0.4.1/docs/migration.md) for session
+isolation, uploads and the worker lifecycle.
 
 ## 0.2.0
 
