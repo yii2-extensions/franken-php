@@ -5,11 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.4.2 Under development
+## 0.5.0 Under development
 
 - docs: align `README.md` badges and Security section with the standard, add skill prompts, contracts and Codex metadata, and add Scorecard.
 - ci: update shared workflows to `v2.0.6` and add PHP `8.6`.
 - ci: use shared quality and security defaults and remove redundant local linter configuration and Composer scripts.
+- chore: require PSR Bridge `^0.5.1`, document adapter `^0.5` installation, and pass `GITLEAKS_LICENSE` to the read-only security job.
 
 ## 0.4.1 October 23, 2026
 

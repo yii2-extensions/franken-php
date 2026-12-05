@@ -45,8 +45,10 @@ Explore the ready-to-run Yii2 + FrankenPHP application template.
 
 ### Installation
 
+Once version 0.5 is available on Packagist, install the adapter in your application.
+
 ```bash
-composer require yii2-extensions/franken-php:^0.4 httpsoft/http-message
+composer require yii2-extensions/franken-php:^0.5 httpsoft/http-message
 ```
 
 ### Quick start
