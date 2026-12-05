@@ -6,10 +6,10 @@ newer PHP version.
 
 ## Install the packages
 
-Install the adapter and a PSR-7/PSR-17 implementation:
+Once version 0.5 is available on Packagist, install the adapter and a PSR-7/PSR-17 implementation.
 
 ```bash
-composer require yii2-extensions/franken-php:^0.4 httpsoft/http-message
+composer require yii2-extensions/franken-php:^0.5 httpsoft/http-message
 ```
 
 Retain the resolved versions in the application's `composer.lock`. See the [upgrade guide](../UPGRADE.md) when changing

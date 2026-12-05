@@ -28,7 +28,7 @@
     ],
     "require": {
         "php": ">=8.3",
-        "yii2-extensions/psr-bridge": "^0.5",
+        "yii2-extensions/psr-bridge": "^0.5.1",
         "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
     },
     "require-dev": {
