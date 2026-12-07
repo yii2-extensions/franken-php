@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.5.1 Under development
 
-## 0.5.0 December 5, 2026
+## 0.5.0 December 05, 2026
 
 - docs: align `README.md` badges and Security section with the standard, add skill prompts, contracts and Codex metadata, and add Scorecard.
 - ci: update shared workflows to `v2.0.6` and add PHP `8.6`.
@@ -47,39 +47,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - chore: add `php-forge/coding-standard` to development dependencies for code quality checks and add support `PHP 8.5`.
 
-## 0.1.0 October 8, 2025
+## 0.1.0 October 08, 2025
 
-- feat: introduce `FrankenPHP` implementation with tests.
-- test: add tests for `FrankenPHP` request handling and `MAX_REQUESTS` behavior.
-- fix: add configurable maximum requests handling.
-- docs: update `README.md` and documentation for `FrankenPHP` integration, including installation, configuration, and usage details; remove `examples.md`.
-- fix: prevent worker termination on client connection interruption.
-- test: add tests for `ignore_user_abort` behavior and ensure it's called correctly.
-- test: remove cookie and CSRF validation settings from `TestCase` class.
-- chore: remove unused `provide` section and tidy up repository configuration.
-- docs: update `README.md` and configuration documentation for clarity and accuracy.
-- docs: update installation guide to include additional PSR-7/PSR-17 implementation option.
-- docs: add development and debugging instructions for `FrankenPHP` integration.
-- docs: correct wording in the `README.md`.
-- ci: update workflow actions to use `v1` stable version instead of `main`, update `LICENSE.md`.
-- build(deps): update `infection/infection` version constraint to allow `0.31`.
-- docs: add note to disable PHP automatic session cookie handling in `README.md`.
-- docs: update `README.md` and configuration files to reflect changes from 'public' to 'web' directory structure.
-- docs: correct closing brace in `installation.md` for PHP server configuration.
-- docs: add server start instructions and enhance file upload handling in `README.md`.
-- docs: update badge styles and reorganize sections in `README.md`.
-- docs: change section header from '### Installation' to '## Installation' in `README.md`.
-- docs: update `README.md` to enhance installation instructions and add status badges.
-- docs: correct configuration file path in `README.md` for `FrankenPHP` setup.
-- docs: update `README.md` to remove outdated status badge and reorganize package information section.
-- docs: update `README.md` to correct `Caddyfile` worker path and enhance SSL configuration instructions.
-- docs: add demo section to `README.md` with a link to the live application template.
-- build(deps): bump `php-forge/actions` from `1` to `2`.
-- ci: update workflows and documentation for improved CI/CD processes and feature clarity.
-- docs: update development status badge to reflect the latest stable version in `README.md`.
-- test: update `tests/support/bootstrap.php` file path and add `TestCase` class for improved testing structure.
-- chore: update `.editorconfig` and `.gitignore` for improved consistency and clarity.
-- build(deps): update `symplify/easy-coding-standard` requirement from `^12.5` to `^13.0`.
-- docs: update SVG dimensions in `features-mobile.svg` for improved layout consistency.
-- docs: update license badge style in `README.md`.
-- docs: update `X-Sendfile` support configuration to `Caddyfile` example in `README.md`.
+- feat: initial development release.
