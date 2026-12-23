@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        yii: ["2.0.55", "22.0.x-dev"]
-    uses: yii2-framework/actions/.github/workflows/phpstan.yml@1a1132f393d2572abaf9cc1fe75c5c86fce8c211 # v2.0.8
+        yii: ["2.0.56", "22.0.x-dev"]
+    uses: yii2-framework/actions/.github/workflows/phpstan.yml@b502ea58339eaa47fa9a6a5245b233e70a4cde24 # v2.0.11
     with:
       composer-command: update --with yiisoft/yii2:${{ matrix.yii }}
       concurrency-group: phpstan-${{ matrix.yii }}-${{ github.workflow }}-${{ github.ref }}

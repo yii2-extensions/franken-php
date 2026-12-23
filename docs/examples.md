@@ -34,7 +34,6 @@ Set bridge lifecycle properties on the application instance before starting the 
 
 ```php
 $app = new \yii2\extensions\psrbridge\http\Application($config);
-$app->useSession = false;
 $app->persistentComponents = ['db', 'cache'];
 
 (new \yii2\extensions\frankenphp\FrankenPHP($app))->run();

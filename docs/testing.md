@@ -51,7 +51,11 @@ composer ecs
 
 Verify that runtime dependencies are correctly declared in `composer.json`.
 
+CI installs Composer Require Checker as a tool. Its recent releases need PHP 8.4 or later, so the package does not
+require it; install it once to run the check locally:
+
 ```bash
+composer global require maglnet/composer-require-checker
 composer check-dependencies
 ```
 

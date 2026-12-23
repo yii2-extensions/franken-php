@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   quality:
-    uses: yii2-framework/actions/.github/workflows/quality.yml@1a1132f393d2572abaf9cc1fe75c5c86fce8c211 # v2.0.8
+    uses: yii2-framework/actions/.github/workflows/quality.yml@b502ea58339eaa47fa9a6a5245b233e70a4cde24 # v2.0.11
     with:
       markdownlint-config: .github/linters/.markdown-lint.yml

@@ -16,9 +16,9 @@ For each native request, the runner creates the PSR request, calls `Application:
 responses whose bodies are suppressed. An after-send exception propagates without a second finalization. Keep download
 streams open until emission completes. Do not add another finalizer or call Yii `Response::send()`.
 
-`useSession=false` skips eager session open/close around bootstrap, while the bridge still isolates session IDs for lazy
-access. Retain cookie validation and configure its secret. Keep request, response, error handler, session, and user out
-of `persistentComponents`. Upload state is reset on every request.
+Sessions open lazily, when the application first uses them, and the bridge isolates session IDs on every request. Retain
+cookie validation and configure its secret. Keep request, response, error handler, session, and user out of
+`persistentComponents`. Upload state is reset on every request.
 
 See [worker examples](examples.md) for request limits, memory, sessions, uploads, and streaming, and
 [migration checks](migration.md) before changing an existing worker.
