@@ -29,7 +29,7 @@
     "require": {
         "php": ">=8.3",
         "psr/http-factory": "^1.1",
-        "yii2-extensions/psr-bridge": "^0.7@dev",
+        "yii2-extensions/psr-bridge": "^0.6",
         "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
@@ -62,7 +62,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.6.x-dev"
+            "dev-main": "0.7.x-dev"
         },
         "skills": {
             "source": "skills"
