@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.6.1 Under development
+
 ## 0.6.0 December 23, 2026
 
 - chore!: require PSR Bridge `^0.6`, whose request and uploaded files read only the attached PSR-7 request.
