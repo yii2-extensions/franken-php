@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace yii2\extensions\frankenphp;
 
+use Psr\Http\Message\{StreamFactoryInterface, UploadedFileFactoryInterface};
 use Throwable;
 use Yii;
 use yii\web\IdentityInterface;
-use yii2\extensions\psrbridge\creator\ServerRequestCreator;
+use yii2\extensions\psrbridge\creator\ServerRequest;
 use yii2\extensions\psrbridge\emitter\SapiEmitter;
 use yii2\extensions\psrbridge\http\{Application, ServerExitCode};
 
@@ -52,14 +53,17 @@ final class FrankenPHP
         ignore_user_abort(true);
 
         $app = $this->app;
-        $emitter = Yii::$container->get(SapiEmitter::class);
-        $serverRequestCreator = Yii::$container->get(ServerRequestCreator::class);
 
-        $handler = static function () use ($app, $emitter, $serverRequestCreator): void {
+        $emitter = Yii::$container->get(SapiEmitter::class);
+        $streamFactory = Yii::$container->get(StreamFactoryInterface::class);
+        $uploadedFileFactory = Yii::$container->get(UploadedFileFactoryInterface::class);
+
+        $handler = static function () use ($app, $emitter, $streamFactory, $uploadedFileFactory): void {
             $emitted = false;
 
             try {
-                $request = $serverRequestCreator->createFromGlobals();
+                $request = ServerRequest::fromGlobals($streamFactory, $uploadedFileFactory);
+
                 $response = $app->handle($request);
 
                 $emitter->emit($response, $request->getMethod() !== 'HEAD');

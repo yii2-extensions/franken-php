@@ -9,12 +9,11 @@ Run successive requests in one worker. Keep request, response, error handler, se
 
 ## Cookies and sessions
 
-Keep native PHP session cookies disabled before opening sessions. Configure the request cookie validation secret and
-retain `syncCookieValidation=true` when response cookies must be signed.
+Keep native PHP session cookies disabled before opening sessions. Configure the request cookie validation secret; the
+response signs its cookies with the request settings.
 
-Test two visitors, a missing cookie, and tampered or malformed cookies. `useSession=false` skips eager session opening
-around bootstrap; it still synchronizes session IDs for lazy session access. Preserve that synchronization in any
-overridden bridge hooks.
+Test two visitors, a missing cookie, and tampered or malformed cookies. The bridge opens no session by itself and
+synchronizes session IDs on every request. Preserve that synchronization in any overridden bridge hooks.
 
 ## Response lifecycle
 

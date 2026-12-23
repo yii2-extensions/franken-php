@@ -28,19 +28,19 @@
     ],
     "require": {
         "php": ">=8.3",
-        "yii2-extensions/psr-bridge": "^0.5.1",
-        "yiisoft/yii2": "~2.0.55 || ^22.0@dev"
+        "psr/http-factory": "^1.1",
+        "yii2-extensions/psr-bridge": "^0.7@dev",
+        "yiisoft/yii2": "~2.0.56 || ^22.0@dev"
     },
     "require-dev": {
         "httpsoft/http-message": "^1.1",
         "infection/infection": "^0.35",
-        "maglnet/composer-require-checker": "^4.20",
         "php-forge/coding-standard": "^0.3.3",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^12.5",
         "xepozz/internal-mocker": "^1.4",
-        "yii2-extensions/phpstan": "^0.6"
+        "yii2-extensions/phpstan": "^0.7"
     },
     "autoload": {
         "psr-4": {

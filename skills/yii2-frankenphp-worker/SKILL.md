@@ -49,9 +49,9 @@ finalizes once in `finally`; after-send fires only after successful emission. Do
 response streams alive through emission and use the bridge's `http\UploadedFile` for model uploads.
 
 Reuse the application, not request-sensitive components. Keep request, response, error handler, session, and user out of
-`persistentComponents`. `useSession=false` skips eager session opening around bootstrap; the bridge still isolates IDs
-for lazy session access. Preserve this synchronization in overridden hooks and retain cookie validation for browser
-sessions. Never store visitor-specific state in `$_ENV` or persistent services.
+`persistentComponents`. Sessions open lazily, when the application first uses them; the bridge isolates IDs on every
+request. Preserve this synchronization in overridden hooks and retain cookie validation for browser sessions. Never
+store visitor-specific state in `$_ENV` or persistent services.
 
 The request limit is the constructor argument, then `$_ENV['MAX_REQUESTS']` or `getenv('MAX_REQUESTS')` when the `$_ENV`
 entry is absent. Missing or nonnumeric values default to 1000. It is resolved before the loop. Non-positive limits still
