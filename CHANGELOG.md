@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 0.6.2 Under development
+
 ## 0.6.1 December 26, 2026
 
 - feat: describe the server version and both request limits to the Runtime panel of the debugger through the PSR bridge.
