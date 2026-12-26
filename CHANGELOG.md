@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.6.1 Under development
 
+- feat: describe the server version and both request limits to the Runtime panel of the debugger through the PSR bridge.
+
 ## 0.6.0 December 23, 2026
 
 - chore!: require PSR Bridge `^0.6`, whose request and uploaded files read only the attached PSR-7 request.

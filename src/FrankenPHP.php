@@ -14,6 +14,7 @@ use yii2\extensions\psrbridge\http\{Application, ServerExitCode};
 
 use function getenv;
 use function is_numeric;
+use function max;
 
 /**
  * Runs the FrankenPHP worker loop for a Yii PSR bridge application.
@@ -74,7 +75,10 @@ final class FrankenPHP
             }
         };
 
-        $maxRequests = $this->resolveMaxRequests();
+        // the loop stops after the first request at the earliest.
+        $maxRequests = max(1, $this->resolveMaxRequests());
+
+        (new Runtime($app, $maxRequests))->register();
 
         $requestCount = 0;
 
