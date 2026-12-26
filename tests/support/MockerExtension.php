@@ -76,6 +76,13 @@ final class MockerExtension implements Extension
                 'name' => 'ignore_user_abort',
                 'function' => static fn(bool|null $value = null): int => HTTPFunctions::ignore_user_abort($value),
             ],
+            [
+                'namespace' => 'yii2\extensions\frankenphp',
+                'name' => 'phpversion',
+                'function' => static fn(string|null $extension = null): string|false => HTTPFunctions::phpversion(
+                    $extension,
+                ),
+            ],
         ];
 
         $mocker = new Mocker();

@@ -35,6 +35,11 @@ final class HTTPFunctions
     private static Throwable|null $exceptionToThrow = null;
 
     /**
+     * Version reported for the `frankenphp` extension, or `false` outside FrankenPHP.
+     */
+    private static string|false $extensionVersion = false;
+
+    /**
      * Number of calls made to `frankenphp_handle_request()`.
      */
     private static int $handleRequestCallCount = 0;
@@ -211,6 +216,14 @@ final class HTTPFunctions
     }
 
     /**
+     * Simulates `phpversion()` for the `frankenphp` extension, the only one the package asks for.
+     */
+    public static function phpversion(string|null $extension): string|false
+    {
+        return $extension === 'frankenphp' ? self::$extensionVersion : false;
+    }
+
+    /**
      * Resets all stub state to default values.
      */
     public static function reset(): void
@@ -218,6 +231,7 @@ final class HTTPFunctions
         self::$consecutiveCallIndex = 0;
         self::$consecutiveReturnValues = [];
         self::$exceptionToThrow = null;
+        self::$extensionVersion = false;
         self::$handleRequestCallCount = 0;
         self::$handlers = [];
         self::$headersSent = false;
@@ -251,6 +265,14 @@ final class HTTPFunctions
     {
         self::$consecutiveReturnValues = $values;
         self::$consecutiveCallIndex = 0;
+    }
+
+    /**
+     * Sets the version reported for the `frankenphp` extension; `false` simulates another server.
+     */
+    public static function setExtensionVersion(string|false $version): void
+    {
+        self::$extensionVersion = $version;
     }
 
     /**
