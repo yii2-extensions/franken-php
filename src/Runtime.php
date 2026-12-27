@@ -38,18 +38,18 @@ final class Runtime extends AbstractRuntime
      * cannot read the `max_requests` option of the Caddyfile, so the second one is the `FRANKENPHP_MAX_REQUESTS`
      * variable and is missing when the environment does not define it.
      *
-     * @return array{sections: array{'Request limits': array<string, int|string>}} Limits by label.
+     * @return array{sections: array{'Request limits': array<string, string>}} Limits by label.
      */
     public function getDetails(): array
     {
-        $limits = ['Worker script ends after (runner limit)' => $this->maxRequests];
+        $limits = ['Worker restart' => "every {$this->maxRequests} requests"];
 
         $threadLimit = getenv('FRANKENPHP_MAX_REQUESTS');
 
         if ($threadLimit !== false) {
-            $limits['PHP thread restarts after (FRANKENPHP_MAX_REQUESTS)'] = $threadLimit === '0'
+            $limits['Thread restart'] = $threadLimit === '0'
                 ? 'never'
-                : $threadLimit;
+                : "every {$threadLimit} requests";
         }
 
         return ['sections' => ['Request limits' => $limits]];

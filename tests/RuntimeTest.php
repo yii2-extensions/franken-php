@@ -29,7 +29,7 @@ final class RuntimeTest extends TestCase
     private string|false $threadLimit = false;
 
     /**
-     * @param array<string, int|string> $expected
+     * @param array<string, string> $expected
      */
     #[DataProviderExternal(RuntimeProvider::class, 'requestLimits')]
     public function testReportsRequestLimitsThatPhpCanRead(int $maxRequests, string|null $variable, array $expected): void

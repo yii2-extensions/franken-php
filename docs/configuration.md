@@ -71,16 +71,17 @@ The Runtime panel of [`yii2-extensions/debug`](https://github.com/yii2-extension
 configuration: the runner registers a description of FrankenPHP as the `runtime` application component, which the
 debugger reads. This package does not require the debugger.
 
-The panel shows the FrankenPHP version, whether the script runs as a worker, and two independent request limits:
+The Runtime card shows the FrankenPHP version and two independent request limits:
 
-| Label                                                 | Meaning                                                                       |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `Worker script ends after (runner limit)`             | Limit of this runner: the constructor argument, `MAX_REQUESTS` or 1000        |
-| `PHP thread restarts after (FRANKENPHP_MAX_REQUESTS)` | Limit of FrankenPHP (`max_requests` in the Caddyfile), `never` when it is `0` |
+| Label            | Example               | Who applies it                            | Set it with                                                                         |
+| ---------------- | --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `Worker restart` | `every 1000 requests` | This runner, which ends the worker script | The second constructor argument or the `MAX_REQUESTS` variable; the default is 1000 |
+| `Thread restart` | `never`               | FrankenPHP, which restarts the PHP thread | `max_requests` in the Caddyfile, where `0` means `never`                            |
 
-PHP cannot read the Caddyfile. The second value is the `FRANKENPHP_MAX_REQUESTS` environment variable, so it is correct
-only when the Caddyfile reads that variable, as `max_requests {$FRANKENPHP_MAX_REQUESTS}` does, and it is missing when
-the variable is not defined. The number of threads and their state need the admin API, which the runner does not call.
+PHP cannot read the Caddyfile, so `Thread restart` shows the `FRANKENPHP_MAX_REQUESTS` environment variable. It is
+correct only when the Caddyfile reads that variable, as `max_requests {$FRANKENPHP_MAX_REQUESTS}` does, and it is
+missing when the variable is not defined. The number of threads and their state need the admin API, which the runner
+does not call.
 
 ## Stateless application settings
 
