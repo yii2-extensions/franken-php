@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.6.2 Under development
 
+- fix: shorten both request limits shown by the debugger to `Worker restart` and `Thread restart`, with values that name the unit.
+
 ## 0.6.1 December 26, 2026
 
 - feat: describe the server version and both request limits to the Runtime panel of the debugger through the PSR bridge.

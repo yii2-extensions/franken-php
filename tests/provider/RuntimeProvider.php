@@ -10,18 +10,37 @@ namespace yii2\extensions\frankenphp\tests\provider;
 final class RuntimeProvider
 {
     /**
-     * @return array<string, array{int, string|null, array<string, int|string>}>
+     * @return array<string, array{int, string|null, array<string, string>}>
      */
     public static function requestLimits(): array
     {
-        $script = 'Worker script ends after (runner limit)';
-        $thread = 'PHP thread restarts after (FRANKENPHP_MAX_REQUESTS)';
-
         return [
-            'both limits' => [500, '2000', [$script => 500, $thread => '2000']],
-            'runner limit below one' => [0, null, [$script => 1]],
-            'runner limit only' => [500, null, [$script => 500]],
-            'thread never restarts' => [500, '0', [$script => 500, $thread => 'never']],
+            'both limits' => [
+                500,
+                '2000',
+                [
+                    'Worker restart' => 'every 500 requests',
+                    'Thread restart' => 'every 2000 requests',
+                ],
+            ],
+            'runner limit below one' => [
+                0,
+                null,
+                ['Worker restart' => 'every 1 requests'],
+            ],
+            'runner limit only' => [
+                500,
+                null,
+                ['Worker restart' => 'every 500 requests'],
+            ],
+            'thread never restarts' => [
+                500,
+                '0',
+                [
+                    'Worker restart' => 'every 500 requests',
+                    'Thread restart' => 'never',
+                ],
+            ],
         ];
     }
 }
