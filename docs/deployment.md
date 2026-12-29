@@ -34,7 +34,7 @@ remove `auto_https off` and the `tls` line and trust that CA on the client.
 }
 
 https://localhost:8443 {
-    bind 127.0.0.1 [::1]
+    bind 127.0.0.1
     tls ./tls/localhost.pem ./tls/localhost-key.pem
 
     log
@@ -63,6 +63,8 @@ https://localhost:8443 {
 }
 ```
 
+If your host supports IPv6 loopback, use `bind 127.0.0.1 [::1]` to listen on both loopback addresses.
+
 For Brotli, add `br` to `encode` if the server includes that encoder. The `request_header` directives supply hints to
 applications that read them. Yii uses `X-Sendfile` by default. Select the header the interceptor matches in the action
 that authorizes the download.
@@ -82,9 +84,9 @@ access. Never pass a path supplied by the client directly to `xSendFile()`. If y
 Choose a [FrankenPHP image](https://frankenphp.dev/docs/docker/) that includes your application's PHP extensions. Pin
 the version or digest for deployment.
 
-Copy the [HTTPS Caddyfile](#local-https-and-private-downloads) to `Caddyfile.docker`. Remove `bind 127.0.0.1 [::1]` from
-the copy so the listener accepts traffic on the container's network interface. Both `-p` flags publish port 8443 on the
-host's loopback interface.
+Copy the [HTTPS Caddyfile](#local-https-and-private-downloads) to `Caddyfile.docker`. Remove the entire `bind 127.0.0.1`
+line from the copy, including `[::1]` if you added it. This lets the listener accept traffic on the container's network
+interface. Both `-p` flags publish port 8443 on the host's loopback interface.
 
 On Linux or WSL, set the project path in your shell.
 
@@ -145,6 +147,11 @@ if (YII_ENV_DEV && YII_DEBUG) {
     ];
 }
 ```
+
+Docker may forward requests from the host through a bridge gateway. If the toolbar is missing, temporarily log
+`Yii::$app->request->userIP` in a development action. Restart the workers and load the page once from the host. Remove
+the log statement. Add only the observed address to `allowedIPs` if you trust every client that shares it. Do not allow
+the entire bridge subnet. Restart the workers to apply the changes.
 
 Older deployments may use `yii2-extensions/worker-debug:^0.1` and `yii2\extensions\debug\WorkerDebugModule`. Check the
 existing lockfile before replacing that module. The [Runtime panel](configuration.md#runtime-panel-of-the-debugger)
