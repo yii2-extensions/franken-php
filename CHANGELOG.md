@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 0.6.3 Under development
+## 0.7.0 Under development
+
+- feat!: require PHP `8.4` and PSR Bridge `^0.7`, and adopt `php-forge/coding-standard` `^0.4` with its PHP 8.4 rules.
 
 ## 0.6.2 December 27, 2026
 

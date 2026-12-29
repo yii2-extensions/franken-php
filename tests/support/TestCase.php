@@ -35,7 +35,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      */
     protected function application(array $config = []): WorkerApplication
     {
-        /** @phpstan-var array<string, mixed> $configApplication */
+        /**
+         * @phpstan-var array<string, mixed> $configApplication
+         */
         $configApplication = ArrayHelper::merge(
             [
                 'id' => 'stateless-app',

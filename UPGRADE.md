@@ -5,6 +5,13 @@ upgrading across several releases, apply them in order, oldest first. Every rele
 Bridge release of the same number; read its
 [upgrade guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md) too.
 
+## 0.7.0
+
+### Every application (0.7.0)
+
+1. Upgrade PHP to `8.4` or later for Composer, CLI commands and workers before updating the runner.
+2. Apply the [PSR Bridge 0.7.0 guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#070).
+
 ## 0.6.0
 
 ### Every application (0.6.0)

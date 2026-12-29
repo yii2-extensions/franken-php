@@ -28,5 +28,6 @@ jobs:
       concurrency-group: phpunit-${{ matrix.yii }}-${{ github.workflow }}-${{ github.ref }}
       extensions: intl, mbstring, sodium
       ignore-platform-reqs-php-version: "[8.6]"
+      php-version: "[8.4, 8.5, 8.6]"
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

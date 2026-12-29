@@ -2,7 +2,7 @@ includes:
     - phar://phpstan.phar/conf/bleedingEdge.neon
 
 parameters:
-    phpVersion: 80300
+    phpVersion: 80400
 
     bootstrapFiles:
         - tests/support/bootstrap.php

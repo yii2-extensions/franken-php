@@ -141,21 +141,17 @@ composer static -- --memory-limit=512M
 
 ## CI matrix and Yii resolution
 
-The `build` workflow runs PHPUnit on PHP 8.3, 8.4, 8.5 and 8.6 on Ubuntu and Windows with the `intl`, `mbstring` and
-`sodium` extensions. The `phpunit` job uses a matrix to test Yii `2.0.55` (the minimum supported release) and
-`22.0.x-dev`. Each matrix entry sets the Yii requirement with `composer require yiisoft/yii2:<version>` before running
-the suite. CI passes `--ignore-platform-reqs` to Composer only on PHP 8.6. The `mutation test` workflow still runs
-Infection with PHPStan on PHP 8.3.
-
-To repeat either resolution locally, use separate disposable checkouts so their dependencies and lock files cannot
-affect each other:
+CI runs PHPUnit on PHP 8.4, 8.5 and 8.6 with Yii `2.0.56` (the minimum supported release) and `22.0.x-dev`. The PHP 8.6
+jobs ignore Composer platform requirements, so a passing job alone does not establish installability on PHP 8.6. Use
+separate disposable checkouts to repeat each resolution locally without sharing dependencies or lock files.
 
 ```bash
-composer require yiisoft/yii2:2.0.55 --with-all-dependencies
+composer update --with yiisoft/yii2:2.0.56 --with-all-dependencies
 composer tests
+composer audit
 ```
 
-Repeat in the other checkout with `yiisoft/yii2:22.0.x-dev`.
+Repeat in the other checkout with `--with yiisoft/yii2:22.0.x-dev`. Keep advisory blocking enabled for both runs.
 
 ## Worker lifecycle tests
 

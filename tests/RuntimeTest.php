@@ -101,7 +101,7 @@ final class RuntimeTest extends TestCase
 
         $app->setMemoryLimit(PHP_INT_MAX);
 
-        (new FrankenPHP($app, $maxRequests))->run();
+        new FrankenPHP($app, $maxRequests)->run();
 
         $runtime = $app->get('runtime');
 

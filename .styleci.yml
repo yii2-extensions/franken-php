@@ -1,8 +1,9 @@
----
-preset: psr12
+# Shared by php-forge/coding-standard.
+preset: none
+
 risky: true
 
-version: 8.3
+version: 8.4
 
 finder:
   exclude:
@@ -10,8 +11,64 @@ finder:
     - vendor
 
 enabled:
-  - alpha_ordered_traits
+  # PER-CS
   - array_indentation
+  - binary_operator_at_least_one_space
+  - blank_line_after_namespace
+  - blank_line_after_opening_tag
+  - blank_line_between_import_groups
+  - cast_spaces
+  - compact_nullable_type_declaration
+  - concat_with_spaces
+  - const_visibility_required
+  - declare_equal_normalize
+  - elseif
+  - encoding
+  - full_opening_tag
+  - function_typehint_space
+  - indentation
+  - lowercase_cast
+  - lowercase_constants
+  - lowercase_keywords
+  - lowercase_static_reference
+  - method_argument_space_strict
+  - method_visibility_required
+  - no_blank_lines_after_class_opening
+  - no_blank_lines_between_imports
+  - no_break_comment
+  - no_closing_tag
+  - no_leading_import_slash
+  - no_leading_namespace_whitespace
+  - no_space_around_double_colon
+  - no_spaces_after_function_name
+  - no_spaces_inside_parenthesis
+  - no_trailing_whitespace
+  - no_trailing_whitespace_in_comment
+  - no_trailing_whitespace_in_string
+  - no_unreachable_default_argument_value
+  - no_whitespace_in_blank_line
+  - psr12_single_import_per_statement
+  - psr4
+  - return_type_declaration
+  - short_array_syntax
+  - short_scalar_cast
+  - single_blank_line_at_eof
+  - single_blank_line_before_namespace
+  - single_class_element_per_statement
+  - single_line_after_imports
+  - single_trait_insert_per_statement
+  - switch_case_semicolon_to_colon
+  - switch_case_space
+  - ternary_operator_spaces
+  - trailing_comma_in_multiline_array
+  - trailing_comma_in_multiline_call
+  - trailing_comma_in_multiline_definition
+  - unary_operator_spaces
+  - union_type_without_spaces
+  - unix_line_endings
+
+  # Additional checks
+  - alpha_ordered_traits
   - array_push
   - combine_consecutive_issets
   - combine_consecutive_unsets
@@ -71,19 +128,10 @@ enabled:
   - self_accessor
   - self_static_accessor
   - set_type_to_cast
-  - short_array_syntax
   - short_list_syntax
   - simplified_if_return
   - single_quote
   - standardize_not_equals
   - ternary_to_null_coalescing
-  - trailing_comma_in_multiline_array
   - unalign_double_arrow
   - unalign_equals
-  - union_type_without_spaces
-
-disabled:
-  - function_declaration
-  - new_with_parentheses
-  - psr12_braces
-  - psr12_class_definition
