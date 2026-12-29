@@ -34,6 +34,7 @@ remove `auto_https off` and the `tls` line and trust that CA on the client.
 }
 
 https://localhost:8443 {
+    bind 127.0.0.1 [::1]
     tls ./tls/localhost.pem ./tls/localhost-key.pem
 
     log
@@ -79,7 +80,13 @@ access. Never pass a path supplied by the client directly to `xSendFile()`. If y
 ## Docker
 
 Choose a [FrankenPHP image](https://frankenphp.dev/docs/docker/) that includes your application's PHP extensions. Pin
-the version or digest for deployment. With the HTTPS Caddyfile above, set the project path in Linux or WSL.
+the version or digest for deployment.
+
+Copy the [HTTPS Caddyfile](#local-https-and-private-downloads) to `Caddyfile.docker`. Remove `bind 127.0.0.1 [::1]` from
+the copy so the listener accepts traffic on the container's network interface. The two `-p` flags below restrict TCP
+and UDP to the host's loopback interface.
+
+On Linux or WSL, set the project path in your shell.
 
 ```bash
 project="$PWD"
@@ -91,16 +98,21 @@ In Git Bash on Windows, use your project's absolute Windows path and disable arg
 project='K:/projects/my-app'
 ```
 
-Run the container from either shell. The two loopback mappings expose TCP and UDP locally.
+For the [sample configuration](configuration.md#configuration-files), export `COOKIE_VALIDATION_KEY`, `DB_USER` and
+`DB_PASSWORD` in the shell that runs Docker. The `--env` flags read their values from that shell. In `config/db.php`,
+replace `localhost` with a database host the container can reach.
 
 ```bash
 MSYS_NO_PATHCONV=1 docker run --rm \
   --name yii2-frankenphp-worker \
+  --env COOKIE_VALIDATION_KEY \
+  --env DB_USER \
+  --env DB_PASSWORD \
   -v "$project:/app" \
   -w /app \
   -p 127.0.0.1:8443:8443 \
   -p 127.0.0.1:8443:8443/udp \
-  dunglas/frankenphp frankenphp run --config /app/Caddyfile
+  dunglas/frankenphp frankenphp run --config /app/Caddyfile.docker --adapter caddyfile
 ```
 
 If you use the image's default Caddyfile, check which
@@ -112,13 +124,17 @@ download interceptor.
 
 ## Development only
 
-Set `YII_ENV=dev` and `YII_DEBUG=1` before starting a development worker. Restrict the debugger to trusted local
-addresses and leave it out of production. On Yii 22, follow the
+Set `YII_ENV=dev` and `YII_DEBUG=1` before starting a development worker. For Docker, add
+`--env YII_ENV=dev --env YII_DEBUG=1` before the image name. Restrict the debugger to trusted local addresses and
+leave it out of production.
+
+On Yii 22, follow the
 [debug installation guide](https://github.com/yii2-extensions/debug/blob/main/docs/installation.md) for the package and
 mailer constraints. On Yii 2.0.56, use a compatible release of
 [yiisoft/yii2-debug](https://github.com/yiisoft/yii2-debug). Only install one debugger.
 
-Register the module in your development configuration before returning `$config`.
+The [sample web configuration](configuration.md#configuration-files) already registers the debugger. Add this block
+before returning `$config` only if your application does not already bootstrap `debug`.
 
 ```php
 if (YII_ENV_DEV && YII_DEBUG) {
