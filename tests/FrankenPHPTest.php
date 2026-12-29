@@ -285,7 +285,7 @@ final class FrankenPHPTest extends TestCase
                         Response::EVENT_AFTER_SEND,
                         static function () use (&$afterSendCount): void {
                             $afterSendCount++;
-                        }
+                        },
                     );
                 },
             ],
@@ -741,7 +741,7 @@ final class FrankenPHPTest extends TestCase
             ResponseFactoryInterface::class,
             static function () use ($exception): never {
                 throw $exception;
-            }
+            },
         );
 
         try {
