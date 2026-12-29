@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.7.0 December 29, 2026
 
-- feat!: require PHP `8.4` and PSR Bridge `^0.7`, and adopt `php-forge/coding-standard` `^0.4` with its PHP 8.4 rules.
+- feat!: require PHP `8.4` and PSR Bridge `^0.7`, and adopt `php-forge/coding-standard` `^0.4` with its PHP `8.4` rules.
 
 ## 0.6.2 December 27, 2026
 
