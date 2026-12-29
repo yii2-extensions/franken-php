@@ -7,7 +7,7 @@ license: BSD-3-Clause
 # Integrate a Yii FrankenPHP worker
 
 Use `yii2\extensions\frankenphp\FrankenPHP` with `yii2\extensions\psrbridge\http\Application`. Match the installed
-adapter and bridge revisions. Both require PHP 8.3+ and Yii `~2.0.55 || ^22.0@dev`; check the resolved framework's PHP
+adapter and bridge revisions. Both require PHP 8.4+ and Yii `~2.0.56 || ^22.0@dev`; check the resolved framework's PHP
 requirement. `Application::finalize()` is required by this adapter. Keep the application's dependency lockfile.
 
 ## Read only the relevant guidance

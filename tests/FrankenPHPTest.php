@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace yii2\extensions\frankenphp\tests;
 
 use Exception;
-use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\{Group, TestWith};
 use Psr\Http\Message\ResponseFactoryInterface;
 use Yii;
 use yii\base\Event;
@@ -253,7 +253,7 @@ final class FrankenPHPTest extends TestCase
 
         $app->setMemoryLimit(PHP_INT_MAX);
 
-        (new FrankenPHP($app, 1))->run();
+        new FrankenPHP($app, 1)->run();
 
         self::assertSame(
             'worker-response',
@@ -294,7 +294,7 @@ final class FrankenPHPTest extends TestCase
 
         $app->setMemoryLimit(PHP_INT_MAX);
 
-        (new FrankenPHP($app, 2))->run();
+        new FrankenPHP($app, 2)->run();
 
         self::assertSame(
             2,
@@ -432,7 +432,7 @@ final class FrankenPHPTest extends TestCase
 
             self::assertSame(
                 ServerExitCode::REQUEST_LIMIT->value,
-                (new FrankenPHP($app))->run(),
+                new FrankenPHP($app)->run(),
             );
             self::assertSame(
                 2,
@@ -442,6 +442,39 @@ final class FrankenPHPTest extends TestCase
         } finally {
             putenv($previous === false ? 'MAX_REQUESTS' : 'MAX_REQUESTS=' . $previous);
         }
+    }
+
+    public function testRunMethodResolvesTheLimitOnceBeforeTheFirstRequest(): void
+    {
+        $_ENV['MAX_REQUESTS'] = '1';
+
+        $app = $this->application();
+        $app->setMemoryLimit(PHP_INT_MAX);
+
+        $runner = new FrankenPHP($app);
+
+        $_ENV['MAX_REQUESTS'] = '2';
+
+        Event::on(
+            Response::class,
+            Response::EVENT_AFTER_SEND,
+            static function (): void {
+                $_ENV['MAX_REQUESTS'] = '1';
+            },
+        );
+
+        HTTPFunctions::setConsecutiveReturnValues([true, true, false]);
+
+        self::assertSame(
+            ServerExitCode::REQUEST_LIMIT->value,
+            $runner->run(),
+            'The configured limit must end the loop.',
+        );
+        self::assertSame(
+            [true, true],
+            $app->finalizations,
+            'A request must not change the limit of the running worker.',
+        );
     }
 
     public function testRunMethodReturnsOkWhenApplicationIsClean(): void
@@ -465,6 +498,25 @@ final class FrankenPHPTest extends TestCase
             1,
             HTTPFunctions::getHandleRequestCallCount(),
             "'frankenphp_handle_request()' should be called exactly once before cleanup.",
+        );
+    }
+
+    public function testRunMethodReturnsOkWhenCleanupAndBothStopConditionsCoincide(): void
+    {
+        HTTPFunctions::setKeepRunning(false);
+
+        $app = $this->application();
+        $app->setMemoryLimit(1);
+
+        self::assertSame(
+            ServerExitCode::OK->value,
+            new FrankenPHP($app, 1)->run(),
+            'The recycle decision must take precedence over both stop conditions.',
+        );
+        self::assertSame(
+            [true],
+            $app->finalizations,
+            'The last response must be finalized once before recycling.',
         );
     }
 
@@ -517,6 +569,31 @@ final class FrankenPHPTest extends TestCase
         );
     }
 
+    #[TestWith(['0'])]
+    #[TestWith(['-2'])]
+    public function testRunMethodServesOneRequestForANonpositiveEnvironmentLimit(string $limit): void
+    {
+        putenv('MAX_REQUESTS=3');
+
+        $_ENV['MAX_REQUESTS'] = $limit;
+
+        HTTPFunctions::setConsecutiveReturnValues([true]);
+
+        $app = $this->application();
+        $app->setMemoryLimit(PHP_INT_MAX);
+
+        self::assertSame(
+            ServerExitCode::REQUEST_LIMIT->value,
+            new FrankenPHP($app)->run(),
+            'The environment limit must take precedence over the process setting.',
+        );
+        self::assertSame(
+            [true],
+            $app->finalizations,
+            'A nonpositive limit must still allow exactly one request.',
+        );
+    }
+
     public function testRunMethodSuppressesHeadBody(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'HEAD';
@@ -528,7 +605,7 @@ final class FrankenPHPTest extends TestCase
 
         $app->setMemoryLimit(PHP_INT_MAX);
 
-        (new FrankenPHP($app, 1))->run();
+        new FrankenPHP($app, 1)->run();
 
         self::assertTrue(
             $app->response->isSent,
@@ -582,7 +659,7 @@ final class FrankenPHPTest extends TestCase
         Event::on(
             Response::class,
             Response::EVENT_AFTER_SEND,
-            static function () use ($exception): void {
+            static function () use ($exception): never {
                 throw $exception;
             },
         );
@@ -593,7 +670,7 @@ final class FrankenPHPTest extends TestCase
         $app->setMemoryLimit(PHP_INT_MAX);
 
         try {
-            (new FrankenPHP($app, 1))->run();
+            new FrankenPHP($app, 1)->run();
 
             self::fail(
                 'The after-send exception must propagate.',
@@ -668,7 +745,7 @@ final class FrankenPHPTest extends TestCase
         );
 
         try {
-            (new FrankenPHP($app, 1))->run();
+            new FrankenPHP($app, 1)->run();
 
             self::fail(
                 'The response conversion exception must propagate.',

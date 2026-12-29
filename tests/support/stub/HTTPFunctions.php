@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace yii2\extensions\frankenphp\tests\support\stub;
 
 use Closure;
+use LogicException;
 use Throwable;
 
 /**
@@ -84,11 +85,6 @@ final class HTTPFunctions
     private static array $ignoreUserAbortValues = [];
 
     /**
-     * Default return value for `frankenphp_handle_request()`.
-     */
-    private static bool $keepRunning = true;
-
-    /**
      * Value returned by `ob_get_length()`.
      */
     private static int $obLength = 0;
@@ -117,16 +113,16 @@ final class HTTPFunctions
             throw self::$exceptionToThrow;
         }
 
-        $handler();
+        $keepRunning = true;
 
         if (self::$consecutiveReturnValues !== []) {
-            $returnValue = self::$consecutiveReturnValues[self::$consecutiveCallIndex] ?? true;
-            self::$consecutiveCallIndex++;
-
-            return $returnValue;
+            $keepRunning = self::$consecutiveReturnValues[self::$consecutiveCallIndex++]
+                ?? throw new LogicException('The worker requested another dispatch after the configured sequence.');
         }
 
-        return self::$keepRunning;
+        $handler();
+
+        return $keepRunning;
     }
 
     /**
@@ -240,7 +236,6 @@ final class HTTPFunctions
         self::$ignoreUserAbortCallCount = 0;
         self::$ignoreUserAbortSetting = 0;
         self::$ignoreUserAbortValues = [];
-        self::$keepRunning = true;
         self::$obLength = 0;
         self::$obLevel = 0;
         self::$shouldThrowException = false;
@@ -257,7 +252,7 @@ final class HTTPFunctions
     }
 
     /**
-     * Configures per-call return values for `frankenphp_handle_request()`.
+     * Configures a finite sequence of dispatches. An empty sequence lets the runner set its own limit.
      *
      * @phpstan-param bool[] $values
      */
@@ -284,11 +279,11 @@ final class HTTPFunctions
     }
 
     /**
-     * Sets the default return value for `frankenphp_handle_request()`.
+     * Lets the worker run until its own limit or asks it to stop after a single dispatch.
      */
     public static function setKeepRunning(bool $keepRunning): void
     {
-        self::$keepRunning = $keepRunning;
+        self::setConsecutiveReturnValues($keepRunning ? [] : [false]);
     }
 
     /**

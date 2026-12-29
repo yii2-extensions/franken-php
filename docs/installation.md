@@ -1,15 +1,15 @@
 # Installation guide
 
-Use a [FrankenPHP worker runtime](https://frankenphp.dev/docs/worker/) with PHP 8.3+ and the `filter` and `mbstring`
-extensions. The adapter supports Yii `~2.0.55 || ^22.0@dev`. The selected framework and other dependencies may require a
+Use a [FrankenPHP worker runtime](https://frankenphp.dev/docs/worker/) with PHP 8.4+ and the `filter` and `mbstring`
+extensions. The adapter supports Yii `~2.0.56 || ^22.0@dev`. The selected framework and other dependencies may require a
 newer PHP version.
 
 ## Install the packages
 
-Once version 0.6 is available on Packagist, install the adapter and a PSR-7/PSR-17 implementation.
+Install the adapter and a PSR-7/PSR-17 implementation.
 
 ```bash
-composer require yii2-extensions/franken-php:^0.6 httpsoft/http-message
+composer require yii2-extensions/franken-php:^0.7 httpsoft/http-message
 ```
 
 Retain the resolved versions in the application's `composer.lock`. See the [upgrade guide](../UPGRADE.md) when changing

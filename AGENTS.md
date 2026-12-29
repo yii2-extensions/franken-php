@@ -2,7 +2,7 @@
 
 This package is `yii2-extensions/franken-php`, namespace `yii2\extensions\frankenphp`. Read the Git diff,
 `composer.json`, `src/FrankenPHP.php`, and relevant tests before editing. Preserve existing staged and unstaged work.
-The adapter and PSR bridge must be updated together: the runner requires `Application::finalize()`. PHP is >=8.3; Yii is
+The adapter and PSR bridge must be updated together: the runner requires `Application::finalize()`. PHP is >=8.4; Yii is
 `~2.0.55 || ^22.0@dev`. Verify compatibility before changing these constraints.
 
 The runner owns request creation, bridge handling, SAPI emission, and one finalization attempt in `finally`. Suppress

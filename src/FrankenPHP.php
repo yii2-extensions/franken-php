@@ -22,12 +22,12 @@ use function max;
  * Creates a PSR request from SAPI globals, emits the response, and finalizes the bridge lifecycle once per request.
  * HEAD responses omit the body. See the README quick start for the entry script and required factory bindings.
  */
-final class FrankenPHP
+final readonly class FrankenPHP
 {
     /**
      * Default maximum number of requests to handle before stopping the worker loop.
      */
-    public const DEFAULT_MAX_REQUESTS = 1000;
+    public const int DEFAULT_MAX_REQUESTS = 1000;
 
     /**
      * Creates a new instance of the {@see FrankenPHP} class.
@@ -38,7 +38,7 @@ final class FrankenPHP
      *
      * @phpstan-param Application<IdentityInterface> $app
      */
-    public function __construct(private readonly Application $app, private readonly int|null $maxRequests = null) {}
+    public function __construct(private Application $app, private int|null $maxRequests = null) {}
 
     /**
      * Runs the FrankenPHP worker loop for handling HTTP requests.
@@ -75,45 +75,30 @@ final class FrankenPHP
             }
         };
 
-        // the loop stops after the first request at the earliest.
-        $maxRequests = max(1, $this->resolveMaxRequests());
+        $remaining = $this->resolveMaxRequests();
 
-        (new Runtime($app, $maxRequests))->register();
+        new Runtime($app, $remaining)->register();
 
-        $requestCount = 0;
-
-        while (true) {
+        do {
             $keepRunning = frankenphp_handle_request($handler);
 
-            $requestCount++;
-
-            if ($this->app->clean()) {
+            if ($app->clean()) {
                 return ServerExitCode::OK->value;
             }
+        } while ($keepRunning && --$remaining > 0);
 
-            if ($requestCount >= $maxRequests || $keepRunning === false) {
-                return ServerExitCode::REQUEST_LIMIT->value;
-            }
-        }
+        return ServerExitCode::REQUEST_LIMIT->value;
     }
 
     /**
      * Resolves the maximum number of requests to handle before stopping the worker loop.
      *
-     * @return int Maximum number of requests to process before stopping the worker loop.
+     * @return positive-int Nonpositive limits still allow the first request.
      */
     private function resolveMaxRequests(): int
     {
-        if ($this->maxRequests !== null) {
-            return $this->maxRequests;
-        }
+        $value = $this->maxRequests ?? $_ENV['MAX_REQUESTS'] ?? getenv('MAX_REQUESTS');
 
-        $value = $_ENV['MAX_REQUESTS'] ?? getenv('MAX_REQUESTS');
-
-        if (is_numeric($value)) {
-            return (int) $value;
-        }
-
-        return self::DEFAULT_MAX_REQUESTS;
+        return is_numeric($value) ? max(1, (int) $value) : self::DEFAULT_MAX_REQUESTS;
     }
 }
