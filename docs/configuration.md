@@ -1,15 +1,13 @@
 # Configuration reference
 
-## Overview
-
-This guide covers all configuration options for the FrankenPHP extension, from basic setup to advanced production
-scenarios.
+See the [quick start](../README.md#quick-start) for a complete entry point and [deployment](deployment.md) for the
+Caddyfile, Docker and development settings.
 
 ## Response lifecycle and request isolation
 
-The runner resolves the bridge creator and emitter from `Yii::$container` after the application has applied its
-container configuration. Bind PSR response, server request, stream, and uploaded file factories as shown in the
-[quick start](../README.md#quick-start).
+The application applies its container definitions before the runner resolves the emitter, stream factory and
+uploaded-file factory. Response conversion also needs a response factory. The bridge creates the server request directly
+from PHP globals.
 
 For each native request, the runner creates the PSR request, calls `Application::handle()`, emits the result, and calls
 `Application::finalize(success)` once in `finally`. After-send runs only when emission succeeds, including HEAD
@@ -56,26 +54,20 @@ $runner = new FrankenPHP($app);
 
 #### Clean state detection
 
-Application automatically checks if it's in a clean state after each request.
-
-```php
-
-if ($app->clean()) {
-    // worker will be restarted
-}
-```
+The runner checks `$app->clean()` after each request. It returns `true` if the worker should restart because of memory
+usage or a cleanup failure. See [request limits and memory](examples.md#request-limits-and-memory).
 
 ### Runtime panel of the debugger
 
 The Runtime panel of [`yii2-extensions/debug`](https://github.com/yii2-extensions/debug) describes the server without
-configuration: the runner registers a description of FrankenPHP as the `runtime` application component, which the
-debugger reads. This package does not require the debugger.
+extra application settings. The runner registers the `runtime` component for the debugger to read. Installing the
+[debugger](deployment.md#development-only) is optional.
 
-The Runtime card shows the FrankenPHP version and two independent request limits:
+The Runtime card shows the FrankenPHP version and two independent request limits.
 
 | Label            | Example               | Who applies it                            | Set it with                                                                         |
 | ---------------- | --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| `Worker restart` | `every 1000 requests` | This runner, which ends the worker script | The second constructor argument or the `MAX_REQUESTS` variable; the default is 1000 |
+| `Worker restart` | `every 1000 requests` | This runner, which ends the worker script | The second constructor argument or the `MAX_REQUESTS` variable. The default is 1000 |
 | `Thread restart` | `never`               | FrankenPHP, which restarts the PHP thread | `max_requests` in the Caddyfile, where `0` means `never`                            |
 
 PHP cannot read the Caddyfile, so `Thread restart` shows the `FRANKENPHP_MAX_REQUESTS` environment variable. It is
@@ -83,18 +75,21 @@ correct only when the Caddyfile reads that variable, as `max_requests {$FRANKENP
 missing when the variable is not defined. The number of threads and their state need the admin API, which the runner
 does not call.
 
-## Stateless application settings
+## Application settings
 
 ### Configuration structure
 
-Organize your project for FrankenPHP:
+The examples use a Yii basic application with a user model and the Symfony mailer. They assume Gii and a compatible
+debugger are installed in development. Supply `COOKIE_VALIDATION_KEY` from your environment and use separate database
+credentials for tests.
 
 ```text
-app-basic/
+my-app/
 ├── config/
 │   ├── console.php             # Console application configuration
 │   ├── db.php                  # Database configuration
 │   ├── params.php              # Application parameters
+│   ├── test.php                # Test application configuration
 │   ├── test_db.php             # Test database configuration
 │   └── web.php                 # Web application configuration
 └── Caddyfile                   # Caddy server configuration
@@ -135,6 +130,7 @@ $config = [
             'targets' => [
                 [
                     'class' => FileTarget::class,
+                    'logVars' => [],
                     'levels' => [
                         'error',
                         'warning',
@@ -154,19 +150,15 @@ $config = [
     */
 ];
 
-if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
+if (YII_ENV_DEV && YII_DEBUG) {
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => 'yii\gii\Module',
     ];
-    // configuration adjustments for 'dev' environment
-    // requires version `2.1.21` of yii2-debug module
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
         'class' => 'yii\debug\Module',
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
+        'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 }
 
@@ -183,9 +175,9 @@ declare(strict_types=1);
 return [
     'class' => 'yii\db\Connection',
     'dsn' => 'mysql:host=localhost;dbname=yii2basic',
-    'username' => 'root',
-    'password' => '',
-    'charset' => 'utf8',
+    'username' => getenv('DB_USER'),
+    'password' => getenv('DB_PASSWORD'),
+    'charset' => 'utf8mb4',
 
     // Schema cache options (for production environment)
     //'enableSchemaCache' => true,
@@ -220,6 +212,8 @@ $db = require __DIR__ . '/db.php';
 
 // test database! Important not to run tests on production or development databases
 $db['dsn'] = 'mysql:host=localhost;dbname=yii2basic_test';
+$db['username'] = getenv('TEST_DB_USER');
+$db['password'] = getenv('TEST_DB_PASSWORD');
 
 return $db;
 ```
@@ -283,6 +277,9 @@ return [
 
 web.php
 
+If your entry point already supplies the [three factory bindings](../README.md#quick-start), omit the `container`
+section here.
+
 ```php
 <?php
 
@@ -291,13 +288,11 @@ declare(strict_types=1);
 use app\models\User;
 use HttpSoft\Message\{
     ResponseFactory,
-    ServerRequestFactory,
     StreamFactory,
     UploadedFileFactory,
 };
 use Psr\Http\Message\{
     ResponseFactoryInterface,
-    ServerRequestFactoryInterface,
     StreamFactoryInterface,
     UploadedFileFactoryInterface,
 };
@@ -305,7 +300,6 @@ use yii\caching\FileCache;
 use yii\log\FileTarget;
 use yii\gii\Module;
 use yii\symfonymailer\Mailer;
-use yii2\extensions\debug\WorkerDebugModule;
 
 /** @var array<string,mixed> $params */
 $params = require __DIR__ . '/params.php';
@@ -322,15 +316,14 @@ $config = [
     ],
     'components' => [
         'request' => [
-            // note: this key is for testing only. Replace with a secure, random string in production!
-            'cookieValidationKey' => 'your-cookie-validation-key',
+            'cookieValidationKey' => getenv('COOKIE_VALIDATION_KEY') ?: throw new RuntimeException('Missing cookie key.'),
         ],
         'cache' => [
             'class' => FileCache::class,
         ],
         'user' => [
             'identityClass' => User::class,
-            'enableAutoLogin' => false, // disable auto-login for stateless application
+            'enableAutoLogin' => false,
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
@@ -346,6 +339,7 @@ $config = [
             'targets' => [
                 [
                     'class' => FileTarget::class,
+                    'logVars' => [],
                     'levels' => [
                         'error',
                         'warning',
@@ -362,28 +356,24 @@ $config = [
     'container' => [
         'definitions' => [
             ResponseFactoryInterface::class => ResponseFactory::class,
-            ServerRequestFactoryInterface::class => ServerRequestFactory::class,
             StreamFactoryInterface::class => StreamFactory::class,
-            UploadedFileFactoryInterface::class => UploadedFileFactory::class
+            UploadedFileFactoryInterface::class => UploadedFileFactory::class,
         ],
     ],
     'params' => $params,
 ];
 
-if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
+if (YII_ENV_DEV && YII_DEBUG) {
     $config['bootstrap'][] = 'debug';
     $config['modules']['debug'] = [
-        'class' => WorkerDebugModule::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
+        'class' => \yii\debug\Module::class,
+        'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => Module::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
+        'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 }
 

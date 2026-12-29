@@ -1,52 +1,34 @@
 # Installation guide
 
-Use a [FrankenPHP worker runtime](https://frankenphp.dev/docs/worker/) with PHP 8.4+ and the `filter` and `mbstring`
-extensions. The adapter supports Yii `~2.0.56 || ^22.0@dev`. The selected framework and other dependencies may require a
-newer PHP version.
+Use [FrankenPHP](https://frankenphp.dev/docs/) with PHP 8.4 or later, `filter` and `mbstring`. The adapter supports Yii
+`~2.0.56 || ^22.0@dev`. Check the PHP requirements of the application and its other dependencies as well.
 
 ## Install the packages
 
-Install the adapter and a PSR-7/PSR-17 implementation.
+In an existing Yii application, install the adapter and a PSR-7/PSR-17 implementation.
 
 ```bash
 composer require yii2-extensions/franken-php:^0.7 httpsoft/http-message
+composer check-platform-reqs
 ```
 
-Retain the resolved versions in the application's `composer.lock`. See the [upgrade guide](../UPGRADE.md) when changing
-an existing worker. The adapter has no frontend assets and requires no asset manager.
+Composer installs the adapter and PSR Bridge `^0.7`. Install the server separately and check the extensions in the
+worker's PHP build. Keep the resolved versions in `composer.lock`. The adapter ships no frontend assets.
 
-HttpSoft supplies the factories in the [quick start](../README.md#quick-start). Another PSR-7/PSR-17 implementation can
-be used by changing all four factory bindings. Composer installs the PHP adapter; obtain the server separately using the
-[official FrankenPHP installation instructions](https://frankenphp.dev/docs/).
+If your application requires `^0.6.2`, follow the [upgrade steps](../UPGRADE.md#070) for both packages. Keep the `@dev`
+stability flag scoped to Yii 22.
 
 ## Configure the worker
 
-Create `web/index.php` using the [quick start](../README.md#quick-start). It expects the application's `config/web.php`,
-including its routes, components, and a secret `request.cookieValidationKey`. Keep cookie and CSRF validation
-appropriate to the application; worker mode does not remove their purpose. Set `YII_DEBUG=1` only for development.
+The [quick start](../README.md#quick-start) includes the worker entry point, a local Caddyfile and the command to start
+the server. Keep your routes, identity class and a secret `request.cookieValidationKey` in the application
+configuration. Keep cookie and CSRF validation enabled for browser requests. The bridge handles session cookies, so
+disable native PHP session cookies before opening a session.
 
-Create a `Caddyfile` in the application root:
+The example binds three HttpSoft factories. To substitute another implementation, bind its response, stream and
+uploaded-file factories. The bridge builds its own server request from PHP globals.
 
-```caddyfile
-{
-    frankenphp {
-        worker ./web/index.php
-    }
-}
-
-localhost {
-    root * ./web
-    php_server
-}
-```
-
-Run from that root:
-
-```bash
-frankenphp run --config Caddyfile
-```
-
-For development watching, TLS, Docker, and optional X-Sendfile delivery, see the [README](../README.md) and the
-[FrankenPHP configuration reference](https://frankenphp.dev/docs/config/). Pin the runtime version in your deployment.
+For HTTPS, Docker, file delivery and development settings, see [running the worker](deployment.md) and the
+[FrankenPHP configuration reference](https://frankenphp.dev/docs/config/).
 
 [Back to documentation](../README.md#documentation)
