@@ -25,27 +25,29 @@
     </a>
 </p>
 
-<p align="center">
-    <strong>Supercharge your Yii2 applications with FrankenPHP blazing-fast HTTP server</strong><br>
-    <em>HTTP/2, HTTP/3, automatic memory management, and worker mode for ultimate performance</em>
-</p>
+This adapter runs a Yii application in [FrankenPHP worker mode](https://frankenphp.dev/docs/worker/). Each worker boots
+Yii once. The [PSR Bridge](https://github.com/yii2-extensions/psr-bridge) resets request state after each response.
 
-## Features
+## Benchmark
 
-<picture>
-    <source media="(min-width: 768px)" srcset="https://raw.githubusercontent.com/yii2-extensions/franken-php/main/docs/svgs/features.svg">
-    <img src="https://raw.githubusercontent.com/yii2-extensions/franken-php/main/docs/svgs/features-mobile.svg" alt="Feature Overview" style="width: 100%;">
-</picture>
+A local client sent 48 requests/s to `GET /orders?page=2`, rotating through 96 authenticated sessions. The client, PHP
+8.5.14, PostgreSQL and Valkey shared one Ryzen 5 5600X. Workers used version 0.7.0 of the adapter and PSR Bridge.
 
-## Demo
+| Yii        | Mode    | p50 (ms) | p95 (ms) | p99 (ms) | CPU (ms/response) | PSS (MiB) |
+| ---------- | ------- | -------: | -------: | -------: | ----------------: | --------: |
+| 2.0.56     | Classic |     9.08 |     9.46 |    10.13 |              5.21 |     121.5 |
+| 2.0.56     | Worker  |     2.33 |     2.59 |     3.47 |              1.40 |     127.0 |
+| 22.0.x-dev | Classic |     9.03 |     9.43 |    10.09 |              5.16 |     121.1 |
+| 22.0.x-dev | Worker  |     2.33 |     2.59 |     3.49 |              1.40 |     127.4 |
 
-[![Template](https://img.shields.io/badge/Template-App%20Basic-74AA9C?style=for-the-badge&logo=yii&logoColor=white)](https://github.com/yii2-extensions/app-basic/tree/franken-php)
+Each row shows the median across four 30-second runs. CPU time and memory include Caddy and PHP. All 23,040 responses
+passed validation and arrived before the cutoff. See the [methodology and results](docs/benchmark.md) for the SQL, all
+three request rates and the worker comparison with 0.6.2.
 
-Explore the ready-to-run Yii2 + FrankenPHP application template.
+## Installation
 
-### Installation
-
-Install the adapter in your application.
+Use PHP 8.4 or later with `filter` and `mbstring`, Yii `~2.0.56` or `^22.0@dev`, and a
+[FrankenPHP server](https://frankenphp.dev/docs/). In your application, run
 
 ```bash
 composer require yii2-extensions/franken-php:^0.7 httpsoft/http-message
@@ -53,18 +55,17 @@ composer require yii2-extensions/franken-php:^0.7 httpsoft/http-message
 
 ### Quick start
 
-Create `web/index.php` in an existing Yii application with its routes and secret `request.cookieValidationKey` already
-configured.
+Use this worker entry point in `web/index.php`. Keep your routes and a secret `request.cookieValidationKey` in
+`config/web.php`.
 
 ```php
 <?php
 
 declare(strict_types=1);
 
-use HttpSoft\Message\{ResponseFactory, ServerRequestFactory, StreamFactory, UploadedFileFactory};
+use HttpSoft\Message\{ResponseFactory, StreamFactory, UploadedFileFactory};
 use Psr\Http\Message\{
     ResponseFactoryInterface,
-    ServerRequestFactoryInterface,
     StreamFactoryInterface,
     UploadedFileFactoryInterface,
 };
@@ -77,215 +78,52 @@ define('YII_DEBUG', filter_var(getenv('YII_DEBUG'), FILTER_VALIDATE_BOOLEAN));
 define('YII_ENV', getenv('YII_ENV') ?: 'prod');
 
 require dirname(__DIR__) . '/vendor/autoload.php';
-require dirname(__DIR__) . '/vendor/yiisoft/yii2/Yii.php';
+if (!class_exists(Yii::class)) {
+    require dirname(__DIR__) . '/vendor/yiisoft/yii2/Yii.php';
+}
 
 $config = require dirname(__DIR__) . '/config/web.php';
 
 $config['container']['definitions'][ResponseFactoryInterface::class] = ResponseFactory::class;
-$config['container']['definitions'][ServerRequestFactoryInterface::class] = ServerRequestFactory::class;
 $config['container']['definitions'][StreamFactoryInterface::class] = StreamFactory::class;
 $config['container']['definitions'][UploadedFileFactoryInterface::class] = UploadedFileFactory::class;
 
-$runner = new FrankenPHP(new Application($config));
-$runner->run();
+(new FrankenPHP(new Application($config)))->run();
 ```
 
-The runner emits each PSR response and then completes the bridge's `finalize()` lifecycle exactly once. HEAD omits the
-response body. Keep request-scoped components out of `persistentComponents`; sessions open lazily and stay isolated
-between requests. See [configuration](https://github.com/yii2-extensions/franken-php/blob/main/docs/configuration.md)
-and [worker examples](https://github.com/yii2-extensions/franken-php/blob/main/docs/examples.md).
-
-### FrankenPHP configuration
-
-Create `Caddyfile` in your project root (worker mode)
+Save this `Caddyfile` in the project root.
 
 ```caddyfile
 {
-    auto_https off
-    admin localhost:2019
-    https_port 8443
-
     frankenphp {
-        worker ./web/index.php
+        worker ./web/index.php 2
     }
 }
 
-localhost {
-    tls ./web/ssl/localhost.pem ./web/ssl/localhost-key.pem
-
-    log
-
-    encode zstd br gzip
-
-    root ./web
-
-    # request hints for frameworks that consume X-Sendfile-Type and X-Accel-Mapping
-    # see: https://github.com/php/frankenphp/blob/main/docs/x-sendfile.md
-    request_header X-Sendfile-Type x-accel-redirect
-    request_header X-Accel-Mapping ../private-files=/private-files
-
-    intercept {
-        @sendfile header X-Accel-Redirect *
-        handle_response @sendfile {
-            root private-files/
-            rewrite * {resp.header.X-Accel-Redirect}
-            method * GET
-            header -X-Accel-Redirect
-            file_server
-        }
-    }
-
-    php_server {
-        try_files {path} index.php
-    }
+http://127.0.0.1:8080 {
+    bind 127.0.0.1
+    root * ./web
+    php_server
 }
 ```
 
-> [!WARNING]
->
-> **Note:** Using custom certificates (like `tls ./web/ssl/localhost.pem ./web/ssl/localhost-key.pem`) avoids browser
-> trust warnings that occur with Caddy's automatic self-signed certificates.  
-> For local development, consider using [mkcert](https://github.com/FiloSottile/mkcert) to generate trusted local
-> certificates.  
-> If you want to use Caddy's automatic self-signed certificates for local development, you can remove this line.
-
-For Yii, select the response header explicitly. The URI is relative to the interceptor's `private-files/` root:
-
-```php
-return Yii::$app->response->xSendFile('/report.pdf', 'report.pdf', ['xHeader' => 'X-Accel-Redirect']);
-```
-
-This serves `private-files/report.pdf`. Authorize access and select the file on the server before returning the
-response. Yii's default `X-Sendfile` response header is not matched by this interceptor.
-
-### Standalone Binary
-
-Install a worker-capable binary following the [official FrankenPHP instructions](https://frankenphp.dev/docs/), then run
-from the application root:
-
-```bash
-frankenphp run --config Caddyfile --watch
-```
-
-On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/).
-
-### Docker
-
-Alternatively, [Docker images](https://frankenphp.dev/docs/docker/) are available.
-
-#### Worker mode
-
-Gitbash/Windows
-
-<!-- editorconfig-checker-disable -->
-<!-- prettier-ignore-start -->
-```bash
-docker run \
-  -e CADDY_GLOBAL_OPTIONS="auto_https off" \
-  -e CADDY_SERVER_EXTRA_DIRECTIVES="tls /app/web/ssl/localhost.pem /app/web/ssl/localhost-key.pem" \
-  -e FRANKENPHP_CONFIG="worker ./web/index.php" \
-  -e SERVER_NAME="https://localhost:8443" \
-  -e SERVER_ROOT="./web" \
-  -v "//k/yii2-extensions/app-basic:/app" \
-  -p 8443:8443 \
-  -p 8443:8443/udp \
-  --name yii2-frankenphp-worker \
-  dunglas/frankenphp
-```
-<!-- prettier-ignore-end -->
-<!-- editorconfig-checker-enable -->
-
-> **Note:** Paths in the example (`//k/yii2-extensions/app-basic`) are for demonstration purposes only.  
-> Replace them with the actual path to your Yii2 project on your system.
-
-Linux/WSL
-
-<!-- editorconfig-checker-disable -->
-<!-- prettier-ignore-start -->
-```bash
-docker run \
-  -e CADDY_GLOBAL_OPTIONS="auto_https off" \
-  -e CADDY_SERVER_EXTRA_DIRECTIVES="tls /app/web/ssl/localhost.pem /app/web/ssl/localhost-key.pem" \
-  -e FRANKENPHP_CONFIG="worker ./web/index.php" \
-  -e SERVER_NAME="https://localhost:8443" \
-  -e SERVER_ROOT="./web" \
-  -v $PWD:/app \
-  -p 8443:8443 \
-  -p 8443:8443/udp \
-  --name yii2-frankenphp-worker \
-  dunglas/frankenphp
-```
-<!-- prettier-ignore-end -->
-<!-- editorconfig-checker-enable -->
-
-> [!IMPORTANT]
->
-> Your application will be available at `https://localhost:8443` or at the address set in the `Caddyfile`.
-
-### Development & Debugging
-
-For enhanced debugging capabilities and proper time display in FrankenPHP, install the worker debug extension.
-
-```bash
-composer require --dev yii2-extensions/worker-debug:^0.1
-```
-
-Add the following to your development configuration (`config/web.php`):
-
-```php
-<?php
-
-declare(strict_types=1);
-
-use yii2\extensions\debug\WorkerDebugModule;
-
-if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
-    $config['bootstrap'][] = 'debug';
-    $config['modules']['debug'] = [
-        'class' => WorkerDebugModule::class,
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
-    ];
-}
-```
-
-### File Upload Handling
-
-Use `yii2\extensions\psrbridge\http\UploadedFile` in the application's upload model. Validate file content and size, use
-a server-generated storage name, and check `saveAs()` before reporting success. See
-[uploads and streaming downloads](https://github.com/yii2-extensions/franken-php/blob/main/docs/examples.md#uploads-and-streaming-downloads).
+Run `frankenphp run --config Caddyfile` from that directory and open <http://127.0.0.1:8080/>.
 
 ## Documentation
 
-Practical guides and complete worker examples for FrankenPHP and request isolation.
-
-- 📚 [Installation Guide](https://github.com/yii2-extensions/franken-php/blob/main/docs/installation.md)
-- ⚙️ [Configuration Guide](https://github.com/yii2-extensions/franken-php/blob/main/docs/configuration.md)
-- 💡 [Worker Examples](https://github.com/yii2-extensions/franken-php/blob/main/docs/examples.md)
-- 🔄 [Upgrade Guide](UPGRADE.md) and
-  [Migration Checks](https://github.com/yii2-extensions/franken-php/blob/main/docs/migration.md)
-- 🧪 [Testing Guide](https://github.com/yii2-extensions/franken-php/blob/main/docs/testing.md)
-
-The guides and the [API reference](https://yii2-framework.github.io/docs/extensions/franken-php/reference/) generated
-from the PHPDoc in `src/` are published at <https://yii2-framework.github.io/docs/extensions/franken-php/>.
+- [Installation](docs/installation.md) and [deployment with TLS, Docker and file downloads](docs/deployment.md)
+- [Configuration](docs/configuration.md) and [worker examples](docs/examples.md)
+- [Upgrading](UPGRADE.md), [migration checks](docs/migration.md) and [testing](docs/testing.md)
+- [Yii 22 guides](https://yii2-framework.github.io/docs/extensions/franken-php/) and
+  [API reference](https://yii2-framework.github.io/docs/extensions/franken-php/reference/)
 
 ## AI assistance
 
-AI agents: read the [documentation index](https://yii2-framework.github.io/docs/llms.txt) and fetch the Markdown version
-of a page by appending `index.md` to its URL. The
-[AI agents guide](https://yii2-framework.github.io/docs/project/ai-agents/) covers skill installation, client setup and
-verification.
-
-- 🤖 [`yii2-frankenphp-worker` skill](https://github.com/yii2-extensions/franken-php/blob/main/docs/agents.md):
-  FrankenPHP worker entry point and PSR factory bindings, the `handle()`, emission and `finalize()` lifecycle, HEAD
-  responses, request limits, memory recycling and request isolation.
-- 🧭 [`yii2-framework` skill](https://yii2-framework.github.io/docs/guide/skills/yii2-framework/): Yii 22.0 application
-  conventions.
-
-The hosted documentation covers Yii 22.0. If it does not match the installed revision or is unavailable, use the
-[repository guides](#documentation), the [skill source](skills/yii2-frankenphp-worker/SKILL.md), the source PHPDoc and
-the [changelog](CHANGELOG.md).
+See the [worker skill](docs/agents.md), its [source](skills/yii2-frankenphp-worker/SKILL.md) and the
+[Yii 22 skill](https://yii2-framework.github.io/docs/guide/skills/yii2-framework/). The
+[agent guide](https://yii2-framework.github.io/docs/project/ai-agents/) explains how to use the
+[documentation index](https://yii2-framework.github.io/docs/llms.txt) and Markdown pages (`index.md`). Check the
+[repository guides](#documentation), source and [changelog](CHANGELOG.md) for your installed version.
 
 ## Package information
 
