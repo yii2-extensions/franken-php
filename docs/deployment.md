@@ -83,8 +83,8 @@ Choose a [FrankenPHP image](https://frankenphp.dev/docs/docker/) that includes y
 the version or digest for deployment.
 
 Copy the [HTTPS Caddyfile](#local-https-and-private-downloads) to `Caddyfile.docker`. Remove `bind 127.0.0.1 [::1]` from
-the copy so the listener accepts traffic on the container's network interface. The two `-p` flags below restrict TCP
-and UDP to the host's loopback interface.
+the copy so the listener accepts traffic on the container's network interface. Both `-p` flags publish port 8443 on the
+host's loopback interface.
 
 On Linux or WSL, set the project path in your shell.
 
@@ -125,8 +125,8 @@ download interceptor.
 ## Development only
 
 Set `YII_ENV=dev` and `YII_DEBUG=1` before starting a development worker. For Docker, add
-`--env YII_ENV=dev --env YII_DEBUG=1` before the image name. Restrict the debugger to trusted local addresses and
-leave it out of production.
+`--env YII_ENV=dev --env YII_DEBUG=1` before the image name. Limit the debugger to trusted local addresses. Keep it out
+of production.
 
 On Yii 22, follow the
 [debug installation guide](https://github.com/yii2-extensions/debug/blob/main/docs/installation.md) for the package and
