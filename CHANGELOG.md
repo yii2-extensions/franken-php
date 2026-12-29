@@ -7,7 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 0.7.0 Under development
 
-- refactor: resolve the worker request limit once for the loop and the debugger, keeping cleanup ahead of both stop conditions.
 - feat!: require PHP `8.4` and PSR Bridge `^0.7`, and adopt `php-forge/coding-standard` `^0.4` with its PHP 8.4 rules.
 
 ## 0.6.2 December 27, 2026
