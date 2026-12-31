@@ -51,7 +51,7 @@ composer ecs
 
 Verify that runtime dependencies are correctly declared in `composer.json`.
 
-CI installs Composer Require Checker as a tool. Its recent releases need PHP 8.4 or later, so the package does not
+CI installs Composer Require Checker as a tool. Its recent releases need PHP `8.4` or later, so the package does not
 require it; install it once to run the check locally:
 
 ```bash
@@ -141,9 +141,9 @@ composer static -- --memory-limit=512M
 
 ## CI matrix and Yii resolution
 
-CI runs PHPUnit on PHP 8.4, 8.5 and 8.6 with Yii `2.0.56` (the minimum supported release) and `22.0.x-dev`. The PHP 8.6
-jobs ignore Composer platform requirements, so a passing job alone does not establish installability on PHP 8.6. Use
-separate disposable checkouts to repeat each resolution locally without sharing dependencies or lock files.
+CI runs PHPUnit on PHP `8.4`, `8.5` and `8.6` with Yii `2.0.56` (the minimum supported release) and `22.0.x-dev`. The
+PHP `8.6` jobs ignore Composer platform requirements, so a passing job alone does not establish installability on PHP
+`8.6`. Use separate disposable checkouts to repeat each resolution locally without sharing dependencies or lock files.
 
 ```bash
 composer update --with yiisoft/yii2:2.0.56 --with-all-dependencies

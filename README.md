@@ -25,28 +25,14 @@
     </a>
 </p>
 
-This adapter runs a Yii application in [FrankenPHP worker mode](https://frankenphp.dev/docs/worker/). Each worker boots
-Yii once. The [PSR Bridge](https://github.com/yii2-extensions/psr-bridge) resets request state after each response.
-
-## Benchmark
-
-A local client sent 48 requests/s to `GET /orders?page=2`, rotating through 96 authenticated sessions. The client, PHP
-8.5.14, PostgreSQL and Valkey shared one Ryzen 5 5600X. Workers used version 0.7.0 of the adapter and PSR Bridge.
-
-| Yii        | Mode    | p50 (ms) | p95 (ms) | p99 (ms) | CPU (ms/response) | PSS (MiB) |
-| ---------- | ------- | -------: | -------: | -------: | ----------------: | --------: |
-| 2.0.56     | Classic |     9.08 |     9.46 |    10.13 |              5.21 |     121.5 |
-| 2.0.56     | Worker  |     2.33 |     2.59 |     3.47 |              1.40 |     127.0 |
-| 22.0.x-dev | Classic |     9.03 |     9.43 |    10.09 |              5.16 |     121.1 |
-| 22.0.x-dev | Worker  |     2.33 |     2.59 |     3.49 |              1.40 |     127.4 |
-
-Each row shows the median across four 30-second runs. CPU time and memory include Caddy and PHP. All 23,040 responses
-passed validation and arrived before the cutoff. See the [methodology and results](docs/benchmark.md) for the SQL, all
-three request rates and the worker comparison with 0.6.2.
+<p align="center">
+    <strong>Run your Yii2 applications in FrankenPHP worker mode</strong><br>
+    <em>Each worker boots Yii once, on top of the PSR-7 bridge, with HTTP/2 and HTTP/3 from the server</em>
+</p>
 
 ## Installation
 
-Use PHP 8.4 or later with `filter` and `mbstring`, Yii `~2.0.56` or `^22.0@dev`, and a
+Use PHP `8.4` or later with `filter` and `mbstring`, Yii `~2.0.56` or `^22.0@dev`, and a
 [FrankenPHP server](https://frankenphp.dev/docs/). In your application, run
 
 ```bash
@@ -109,11 +95,28 @@ http://127.0.0.1:8080 {
 
 Run `frankenphp run --config Caddyfile` from that directory and open <http://127.0.0.1:8080/>.
 
+## Benchmark
+
+A local client sent 48 requests/s to `GET /orders?page=2`, rotating through 96 authenticated sessions. The client, PHP
+`8.5.14`, PostgreSQL and Valkey shared one Ryzen 5 5600X. Workers used version `0.7.0` of the adapter and PSR Bridge.
+
+| Yii          | Mode    | p50 (ms) | p95 (ms) | p99 (ms) | CPU (ms/response) | PSS (MiB) |
+| ------------ | ------- | -------: | -------: | -------: | ----------------: | --------: |
+| `2.0.56`     | Classic |     9.08 |     9.46 |    10.13 |              5.21 |     121.5 |
+| `2.0.56`     | Worker  |     2.33 |     2.59 |     3.47 |              1.40 |     127.0 |
+| `22.0.x-dev` | Classic |     9.03 |     9.43 |    10.09 |              5.16 |     121.1 |
+| `22.0.x-dev` | Worker  |     2.33 |     2.59 |     3.49 |              1.40 |     127.4 |
+
+Each row shows the median across four 30-second runs. CPU time and memory include Caddy and PHP. All 23,040 responses
+passed validation and arrived before the cutoff. See the [methodology and results](docs/benchmark.md) for the SQL, all
+three request rates and the worker comparison with `0.6.2`.
+
 ## Documentation
 
 - [Installation](docs/installation.md) and [deployment with TLS, Docker and file downloads](docs/deployment.md)
 - [Configuration](docs/configuration.md) and [worker examples](docs/examples.md)
 - [Upgrading](UPGRADE.md), [migration checks](docs/migration.md) and [testing](docs/testing.md)
+- [Benchmark](docs/benchmark.md): methodology and results of the orders page comparison
 - [Yii 22 guides](https://yii2-framework.github.io/docs/extensions/franken-php/) and
   [API reference](https://yii2-framework.github.io/docs/extensions/franken-php/reference/)
 

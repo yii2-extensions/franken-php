@@ -1,4 +1,4 @@
-# Orders page benchmark
+# Benchmark
 
 On 29 December 2026 we timed `GET /orders?page=2` in FrankenPHP classic and worker modes. We sent requests at three
 fixed rates. The results describe this page on one desktop. We did not measure maximum throughput.
@@ -10,24 +10,24 @@ The totals exclude setup and warmup. We recorded the timed runs between 13:06 an
 
 ### Latency
 
-The first two tables compare classic mode with workers running version 0.7.0 of both the adapter and PSR Bridge. Times
+The first two tables compare classic mode with workers running version `0.7.0` of both the adapter and PSR Bridge. Times
 are in **milliseconds**. Each percentile is the median of that percentile across runs. The p95 range shows the lowest
 and highest run. Completed/s counts validated responses received within 30 seconds, averaged over the runs.
 
-| Target/s | Yii        | Mode    | Runs | Completed/s |  p50 |         p95 (range) |   p99 |
-| -------: | ---------- | ------- | ---: | ----------: | ---: | ------------------: | ----: |
-|       19 | 2.0.56     | Classic |    4 |      19.000 | 9.40 | 11.65 (11.61–11.66) | 11.88 |
-|       19 | 2.0.56     | Worker  |    4 |      19.000 | 3.65 |    3.92 (3.90–3.94) |  4.10 |
-|       19 | 22.0.x-dev | Classic |    4 |      19.000 | 9.28 | 11.56 (11.43–11.68) | 11.81 |
-|       19 | 22.0.x-dev | Worker  |    4 |      19.000 | 3.68 |    3.95 (3.92–3.95) |  4.31 |
-|       48 | 2.0.56     | Classic |    4 |      48.000 | 9.08 |    9.46 (9.37–9.65) | 10.13 |
-|       48 | 2.0.56     | Worker  |    4 |      48.000 | 2.33 |    2.59 (2.54–2.63) |  3.47 |
-|       48 | 22.0.x-dev | Classic |    4 |      48.000 | 9.03 |    9.43 (9.31–9.46) | 10.09 |
-|       48 | 22.0.x-dev | Worker  |    4 |      48.000 | 2.33 |    2.59 (2.57–2.59) |  3.49 |
-|      120 | 2.0.56     | Classic |    4 |     119.967 | 9.34 | 10.37 (10.18–10.46) | 11.34 |
-|      120 | 2.0.56     | Worker  |    4 |     120.000 | 2.08 |    2.19 (2.18–2.19) |  3.19 |
-|      120 | 22.0.x-dev | Classic |    4 |     119.967 | 8.75 | 10.18 (10.02–10.40) | 11.14 |
-|      120 | 22.0.x-dev | Worker  |    4 |     120.000 | 2.09 |    2.25 (2.20–2.35) |  3.41 |
+| Target/s | Yii          | Mode    | Runs | Completed/s |  p50 |         p95 (range) |   p99 |
+| -------: | ------------ | ------- | ---: | ----------: | ---: | ------------------: | ----: |
+|       19 | `2.0.56`     | Classic |    4 |      19.000 | 9.40 | 11.65 (11.61–11.66) | 11.88 |
+|       19 | `2.0.56`     | Worker  |    4 |      19.000 | 3.65 |    3.92 (3.90–3.94) |  4.10 |
+|       19 | `22.0.x-dev` | Classic |    4 |      19.000 | 9.28 | 11.56 (11.43–11.68) | 11.81 |
+|       19 | `22.0.x-dev` | Worker  |    4 |      19.000 | 3.68 |    3.95 (3.92–3.95) |  4.31 |
+|       48 | `2.0.56`     | Classic |    4 |      48.000 | 9.08 |    9.46 (9.37–9.65) | 10.13 |
+|       48 | `2.0.56`     | Worker  |    4 |      48.000 | 2.33 |    2.59 (2.54–2.63) |  3.47 |
+|       48 | `22.0.x-dev` | Classic |    4 |      48.000 | 9.03 |    9.43 (9.31–9.46) | 10.09 |
+|       48 | `22.0.x-dev` | Worker  |    4 |      48.000 | 2.33 |    2.59 (2.57–2.59) |  3.49 |
+|      120 | `2.0.56`     | Classic |    4 |     119.967 | 9.34 | 10.37 (10.18–10.46) | 11.34 |
+|      120 | `2.0.56`     | Worker  |    4 |     120.000 | 2.08 |    2.19 (2.18–2.19) |  3.19 |
+|      120 | `22.0.x-dev` | Classic |    4 |     119.967 | 8.75 | 10.18 (10.02–10.40) | 11.14 |
+|      120 | `22.0.x-dev` | Worker  |    4 |     120.000 | 2.09 |    2.25 (2.20–2.35) |  3.41 |
 
 Latency includes the time between the scheduled arrival and the client's response callback. A late response still counts
 toward latency and CPU per response. Eight responses finished after the cutoff, one per classic run at 120 requests/s.
@@ -41,42 +41,42 @@ CPU time is in **microseconds per completed response**. The server column covers
 divides shared pages among processes. RSS counts them in full for each process. Both are in MiB. The last two columns
 give millions of user-mode cycles and instructions per response on the server. Each value is the median of four runs.
 
-| Target/s | Yii        | Mode    | Server | Postgres | Valkey |     PSS / RSS | Cycles (M) | Instr. (M) |
-| -------: | ---------- | ------- | -----: | -------: | -----: | ------------: | ---------: | ---------: |
-|       19 | 2.0.56     | Classic |   5587 |     4993 |    379 | 121.8 / 125.0 |      16.14 |      31.68 |
-|       19 | 2.0.56     | Worker  |   2112 |      726 |    365 | 126.7 / 129.9 |       4.70 |       2.27 |
-|       19 | 22.0.x-dev | Classic |   5483 |     4951 |    371 | 121.5 / 124.7 |      15.79 |      31.36 |
-|       19 | 22.0.x-dev | Worker  |   2120 |      729 |    368 | 126.9 / 130.1 |       4.74 |       2.27 |
-|       48 | 2.0.56     | Classic |   5209 |     4602 |    295 | 121.5 / 124.6 |      15.16 |      31.70 |
-|       48 | 2.0.56     | Worker  |   1396 |      506 |    220 | 127.0 / 130.3 |       2.81 |       2.21 |
-|       48 | 22.0.x-dev | Classic |   5158 |     4603 |    292 | 121.1 / 124.3 |      15.00 |      31.38 |
-|       48 | 22.0.x-dev | Worker  |   1397 |      504 |    219 | 127.4 / 130.6 |       2.80 |       2.21 |
-|      120 | 2.0.56     | Classic |   4981 |     4475 |    267 | 122.6 / 125.8 |      15.12 |      31.58 |
-|      120 | 2.0.56     | Worker  |   1321 |      431 |    196 | 129.0 / 132.2 |       2.66 |       2.19 |
-|      120 | 22.0.x-dev | Classic |   4864 |     4456 |    265 | 123.7 / 126.9 |      14.90 |      31.30 |
-|      120 | 22.0.x-dev | Worker  |   1325 |      430 |    195 | 128.3 / 131.5 |       2.67 |       2.20 |
+| Target/s | Yii          | Mode    | Server | Postgres | Valkey |     PSS / RSS | Cycles (M) | Instr. (M) |
+| -------: | ------------ | ------- | -----: | -------: | -----: | ------------: | ---------: | ---------: |
+|       19 | `2.0.56`     | Classic |   5587 |     4993 |    379 | 121.8 / 125.0 |      16.14 |      31.68 |
+|       19 | `2.0.56`     | Worker  |   2112 |      726 |    365 | 126.7 / 129.9 |       4.70 |       2.27 |
+|       19 | `22.0.x-dev` | Classic |   5483 |     4951 |    371 | 121.5 / 124.7 |      15.79 |      31.36 |
+|       19 | `22.0.x-dev` | Worker  |   2120 |      729 |    368 | 126.9 / 130.1 |       4.74 |       2.27 |
+|       48 | `2.0.56`     | Classic |   5209 |     4602 |    295 | 121.5 / 124.6 |      15.16 |      31.70 |
+|       48 | `2.0.56`     | Worker  |   1396 |      506 |    220 | 127.0 / 130.3 |       2.81 |       2.21 |
+|       48 | `22.0.x-dev` | Classic |   5158 |     4603 |    292 | 121.1 / 124.3 |      15.00 |      31.38 |
+|       48 | `22.0.x-dev` | Worker  |   1397 |      504 |    219 | 127.4 / 130.6 |       2.80 |       2.21 |
+|      120 | `2.0.56`     | Classic |   4981 |     4475 |    267 | 122.6 / 125.8 |      15.12 |      31.58 |
+|      120 | `2.0.56`     | Worker  |   1321 |      431 |    196 | 129.0 / 132.2 |       2.66 |       2.19 |
+|      120 | `22.0.x-dev` | Classic |   4864 |     4456 |    265 | 123.7 / 126.9 |      14.90 |      31.30 |
+|      120 | `22.0.x-dev` | Worker  |   1325 |      430 |    195 | 128.3 / 131.5 |       2.67 |       2.20 |
 
-Across all 24 pairs, the 0.7.0 workers had lower median latency and used less server CPU per response than classic mode.
-Server PSS was higher for workers in every pair. The workers reused a database connection, while classic mode opened a
-connection for each request.
+Across all 24 pairs, the `0.7.0` workers had lower median latency and used less server CPU per response than classic
+mode. Server PSS was higher for workers in every pair. The workers reused a database connection, while classic mode
+opened a connection for each request.
 
 ### Worker releases
 
-We paired the 0.6.2 and 0.7.0 workers by Yii version, rate and block. The adapter and the bridge changed together, so
-the results describe the pair. The two p50 columns are in milliseconds. CPU and instructions refer to the server. For
+We paired the `0.6.2` and `0.7.0` workers by Yii version, rate and block. The adapter and the bridge changed together,
+so the results describe the pair. The two p50 columns are in milliseconds. CPU and instructions refer to the server. For
 each change we took the median of `100 × (0.7.0 / 0.6.2 − 1)` across pairs. Negative values mean less time or fewer
 instructions.
 
-| Target/s | Yii        | Pairs | 0.6.2 p50 | 0.7.0 p50 | Δ p50 | Δ p95 | Δ CPU | Δ instructions |
-| -------: | ---------- | ----: | --------: | --------: | ----: | ----: | ----: | -------------: |
-|       19 | 2.0.56     |     4 |      3.65 |      3.65 |  0.0% | +0.2% | +0.6% |          -0.1% |
-|       19 | 22.0.x-dev |     4 |      3.64 |      3.68 | +1.1% | +0.7% | +0.6% |          -0.1% |
-|       48 | 2.0.56     |     4 |      2.33 |      2.33 | +0.1% | -0.6% | -0.1% |          +0.1% |
-|       48 | 22.0.x-dev |     4 |      2.32 |      2.33 | +0.2% |  0.0% | -0.3% |          -0.4% |
-|      120 | 2.0.56     |     4 |      2.09 |      2.08 | -0.1% | -0.7% | -0.2% |          -0.1% |
-|      120 | 22.0.x-dev |     4 |      2.08 |      2.09 | +0.1% | -0.4% | +0.2% |          +0.1% |
+| Target/s | Yii          | Pairs | `0.6.2` p50 | `0.7.0` p50 | Δ p50 | Δ p95 | Δ CPU | Δ instructions |
+| -------: | ------------ | ----: | ----------: | ----------: | ----: | ----: | ----: | -------------: |
+|       19 | `2.0.56`     |     4 |        3.65 |        3.65 |  0.0% | +0.2% | +0.6% |          -0.1% |
+|       19 | `22.0.x-dev` |     4 |        3.64 |        3.68 | +1.1% | +0.7% | +0.6% |          -0.1% |
+|       48 | `2.0.56`     |     4 |        2.33 |        2.33 | +0.1% | -0.6% | -0.1% |          +0.1% |
+|       48 | `22.0.x-dev` |     4 |        2.32 |        2.33 | +0.2% |  0.0% | -0.3% |          -0.4% |
+|      120 | `2.0.56`     |     4 |        2.09 |        2.08 | -0.1% | -0.7% | -0.2% |          -0.1% |
+|      120 | `22.0.x-dev` |     4 |        2.08 |        2.09 | +0.1% | -0.4% | +0.2% |          +0.1% |
 
-Of the 24 pairs, 0.7.0 had a lower p50 in 9, a lower p95 in 14 and lower server CPU time in 10. Neither release was
+Of the 24 pairs, `0.7.0` had a lower p50 in 9, a lower p95 in 14 and lower server CPU time in 10. Neither release was
 consistently faster.
 
 ## What the application does
@@ -118,26 +118,26 @@ Each order has a unique `ORD-` reference followed by the eight-digit, zero-padde
 `total_cents = 500 + (137 * i) % 250000`. The seed indexed `(user_id, id DESC)` and `(customer_id)`, then ran `ANALYZE`
 on all three tables.
 
-PostgreSQL 18.7 used 96 MiB of shared buffers, a 40-connection limit and a 512 MiB tmpfs data directory. We set
+PostgreSQL `18.7` used 96 MiB of shared buffers, a 40-connection limit and a 512 MiB tmpfs data directory. We set
 `max_parallel_workers_per_gather=0` and `jit=off`. `fsync`, synchronous commit and full-page writes were on.
 
-Valkey 9.1.2 stored sessions in database 0 and Yii cache entries in database 1 through Predis 2.4.1. Both modes used the
-same session handler with a 1,440-second lifetime, a 15-second exclusive lease and a three-second acquisition timeout.
-The store used a 128 MiB limit, `noeviction` and no persistence. Schema caching was enabled. The orders page had no
-result cache. A separate route verified cache misses and hits.
+Valkey `9.1.2` stored sessions in database 0 and Yii cache entries in database 1 through Predis `2.4.1`. Both modes used
+the same session handler with a 1,440-second lifetime, a 15-second exclusive lease and a three-second acquisition
+timeout. The store used a 128 MiB limit, `noeviction` and no persistence. Schema caching was enabled. The orders page
+had no result cache. A separate route verified cache misses and hits.
 
 ## Software
 
-All applications used **PHP 8.5.14 ZTS**, FrankenPHP 1.14.2, Caddy 2.11.9 and HttpSoft HTTP Message 1.1.6. The server
-image was the Debian Trixie production build 3.3.0. The installed framework files matched the official 2.0.56 tag and
-the local 22.0 revision.
+All applications used **PHP `8.5.14` ZTS**, FrankenPHP `1.14.2`, Caddy `2.11.9` and HttpSoft HTTP Message `1.1.6`. The
+server image was the Debian Trixie production build `3.3.0`. The installed framework files matched the official `2.0.56`
+tag and the local `22.0` revision.
 
-| Component              | Version    | Source                                                                                                                                                                                                                                       |
-| ---------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Yii                    | 2.0.56     | [`01d2550b0f`](https://github.com/yiisoft/yii2/commit/01d2550b0fd1b8e3d63711bbeaead3994cef90a3), [Composer split](https://github.com/yiisoft/yii2-framework/commit/be7a5f214cd932e5fb6269f745dd38459c6e9665)                                 |
-| Yii                    | 22.0.x-dev | [`7d7658128b`](https://github.com/yiisoft/yii2/commit/7d7658128bbf2af8b8d924079d1035f774e5e08f)                                                                                                                                              |
-| Adapter and PSR Bridge | 0.7.0      | [Adapter `2da92f0d65`](https://github.com/yii2-extensions/franken-php/commit/2da92f0d65f21e83e134873dba259eb1e25e3514), [Bridge `06f97906d8`](https://github.com/yii2-extensions/psr-bridge/commit/06f97906d8e3fe021a94c426ef616aa1533ea708) |
-| Adapter and PSR Bridge | 0.6.2      | [Adapter `f63e0b5558`](https://github.com/yii2-extensions/franken-php/commit/f63e0b5558e51fe599e969c40014a17efa81c792), [Bridge `d93c531f1a`](https://github.com/yii2-extensions/psr-bridge/commit/d93c531f1ab64e9e679ab2b90a782b2a7e195ac2) |
+| Component              | Version      | Source                                                                                                                                                                                                                                       |
+| ---------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Yii                    | `2.0.56`     | [`01d2550b0f`](https://github.com/yiisoft/yii2/commit/01d2550b0fd1b8e3d63711bbeaead3994cef90a3), [Composer split](https://github.com/yiisoft/yii2-framework/commit/be7a5f214cd932e5fb6269f745dd38459c6e9665)                                 |
+| Yii                    | `22.0.x-dev` | [`7d7658128b`](https://github.com/yiisoft/yii2/commit/7d7658128bbf2af8b8d924079d1035f774e5e08f)                                                                                                                                              |
+| Adapter and PSR Bridge | `0.7.0`      | [Adapter `2da92f0d65`](https://github.com/yii2-extensions/franken-php/commit/2da92f0d65f21e83e134873dba259eb1e25e3514), [Bridge `06f97906d8`](https://github.com/yii2-extensions/psr-bridge/commit/06f97906d8e3fe021a94c426ef616aa1533ea708) |
+| Adapter and PSR Bridge | `0.6.2`      | [Adapter `f63e0b5558`](https://github.com/yii2-extensions/franken-php/commit/f63e0b5558e51fe599e969c40014a17efa81c792), [Bridge `d93c531f1a`](https://github.com/yii2-extensions/psr-bridge/commit/d93c531f1ab64e9e679ab2b90a782b2a7e195ac2) |
 
 The three Docker images were pinned by digest.
 
@@ -164,8 +164,8 @@ memory-backed file during measurement.
 
 ## Host and load generator
 
-The host was a Ryzen 5 5600X (6 cores, 12 threads, 15.5 GiB usable RAM) running Omarchy Linux 7.3.11-2-omarchy and
-Docker 29.10.2 with cgroup v2. It used `amd-pstate-epp`, the `powersave` governor and no boost. SMT siblings remained
+The host was a Ryzen 5 5600X (6 cores, 12 threads, 15.5 GiB usable RAM) running Omarchy Linux `7.3.11-2-omarchy` and
+Docker `29.10.2` with cgroup v2. It used `amd-pstate-epp`, the `powersave` governor and no boost. SMT siblings remained
 available to the desktop.
 
 | Process            | Logical CPUs | Memory limit |
@@ -176,8 +176,8 @@ available to the desktop.
 | Load generator     | 4, 5         |         Host |
 | Observer           | 0            |         Host |
 
-Service containers had a limit of 384 processes each and no swap. PHP 8.5.13 CLI coordinated the tests. The server used
-PHP 8.5.14 ZTS throughout.
+Service containers had a limit of 384 processes each and no swap. PHP `8.5.13` CLI coordinated the tests. The server
+used PHP `8.5.14` ZTS throughout.
 
 ### Request schedule
 
@@ -193,8 +193,8 @@ respectively. Afterward we verified every user's visit count and checked that an
 
 ### Order and pairing
 
-Only one deployment ran at a time. For Yii 2.0.56, A is classic, B is worker 0.7.0 and E is worker 0.6.2. For Yii 22.0,
-the equivalent cases are C, D and F. We reversed the order for the middle rate in each block.
+Only one deployment ran at a time. For Yii `2.0.56`, A is classic, B is worker `0.7.0` and E is worker `0.6.2`. For Yii
+`22.0`, the equivalent cases are C, D and F. We reversed the order for the middle rate in each block.
 
 | Block | Rates in order (requests/s) | First and third rates | Middle rate |
 | ----- | --------------------------- | --------------------- | ----------- |
@@ -241,4 +241,4 @@ highest p99 dispatch lag was 0.958 ms.
 These are short local runs on warm data. At 19 requests/s only five observations fall above the p99 rank per run. Treat
 the tails as descriptive. Network distance, TLS, storage and connection lifetimes can change the results.
 
-[Back to the README](../README.md#benchmark)
+[Back to documentation](../README.md#documentation)

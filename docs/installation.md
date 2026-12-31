@@ -1,7 +1,7 @@
 # Installation guide
 
-Use [FrankenPHP](https://frankenphp.dev/docs/) with PHP 8.4 or later, `filter` and `mbstring`. The adapter supports Yii
-`~2.0.56 || ^22.0@dev`. Check the PHP requirements of the application and its other dependencies as well.
+Use [FrankenPHP](https://frankenphp.dev/docs/) with PHP `8.4` or later, `filter` and `mbstring`. The adapter supports
+Yii `~2.0.56 || ^22.0@dev`. Check the PHP requirements of the application and its other dependencies as well.
 
 ## Install the packages
 

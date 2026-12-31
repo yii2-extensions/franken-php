@@ -10,7 +10,7 @@ Bridge release of the same number; read its
 ### Every application (0.7.0)
 
 1. Upgrade PHP to `8.4` or later for Composer, CLI commands and workers before updating the runner.
-2. Apply the [PSR Bridge 0.7.0 guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#070).
+2. Apply the [PSR Bridge `0.7.0` guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#070).
 
 ## 0.6.0
 
@@ -26,11 +26,11 @@ Bridge release of the same number; read its
 
    The runner `0.5` does not start with the bridge `0.6`, and the runner `0.6` does not start with the bridge `0.5`.
 
-2. Remove `useSession` from the application config. PSR Bridge 0.6 no longer has it, and while the key is there every
+2. Remove `useSession` from the application config. PSR Bridge `0.6` no longer has it, and while the key is there every
    request is answered with a `500` for `yii\base\UnknownPropertyException`. The session opens when the application
    first uses it.
 
-3. Apply the [PSR Bridge 0.6.0 guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#060). The
+3. Apply the [PSR Bridge `0.6.0` guide](https://github.com/yii2-extensions/psr-bridge/blob/main/UPGRADE.md#060). The
    worker entry script needs no change.
 
 ### Only if the application does one of these (0.6.0)
@@ -59,7 +59,7 @@ Bridge release of the same number; read its
 
 ### Every application (0.4.0)
 
-1. Upgrade PHP to 8.3 or later and Yii to `~2.0.55 || ^22.0@dev`.
+1. Upgrade PHP to `8.3` or later and Yii to `~2.0.55 || ^22.0@dev`.
 
 2. Update the runner and the bridge together; the runner requires `Application::finalize()`:
 
