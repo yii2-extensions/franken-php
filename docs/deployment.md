@@ -132,7 +132,7 @@ of production.
 
 On Yii 22, follow the
 [debug installation guide](https://github.com/yii2-extensions/debug/blob/main/docs/installation.md) for the package and
-mailer constraints. On Yii 2.0.56, use a compatible release of
+mailer constraints. On Yii `2.0.56`, use a compatible release of
 [yiisoft/yii2-debug](https://github.com/yiisoft/yii2-debug). Only install one debugger.
 
 The [sample web configuration](configuration.md#configuration-files) already registers the debugger. Add this block
